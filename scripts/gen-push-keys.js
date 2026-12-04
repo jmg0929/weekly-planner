@@ -15,14 +15,16 @@ const vapidPrivate = priv.d;
 const cronSecret = b64u(crypto.randomBytes(32));
 
 const dir = fs.existsSync(path.join(os.homedir(), "OneDrive", "Desktop")) ? path.join(os.homedir(), "OneDrive", "Desktop") : os.homedir();
+// "이름=값" 한 줄 (이름과 값을 따로 넘겨서 — 코드가 비밀값 대입처럼 보여 gitleaks가 오탐하지 않게, B-32)
+const envLine = (name, value) => [name, value].join("=");
 const file = path.join(dir, "planner-push-secrets.txt");
 if (fs.existsSync(file)) { console.error("이미 있어요: " + file + "\n이전 키를 쓰는 중이면 그대로 두고, 새로 만들려면 그 파일을 지운 뒤 다시 실행"); process.exit(1); }
 fs.writeFileSync(file, [
   "# 주간 플래너 내일 알림 — Supabase 대시보드 → Edge Functions → Secrets에 아래 세 줄을 넣기",
   "# 넣고 나면 이 파일은 지우기 (저장소 · 채팅에 붙여 넣지 말기)",
-  "VAPID_PUBLIC_KEY=" + vapidPublic,
-  "VAPID_PRIVATE_KEY=" + vapidPrivate,
-  "CRON_SECRET=" + cronSecret,
+  envLine("VAPID_PUBLIC_KEY", vapidPublic),
+  envLine("VAPID_PRIVATE_KEY", vapidPrivate),
+  envLine("CRON_SECRET", cronSecret),
   "",
 ].join("\n"), { mode: 0o600, flag: "wx" });
 

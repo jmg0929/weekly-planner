@@ -1,0 +1,4 @@
+# gitleaks 예외 (지문 = 커밋:파일:규칙:줄) — 검토 후 "비밀값 아님"으로 판정한 것만, 그 한 곳만 허용
+# scripts/gen-push-keys.js 23줄: "VAPID_PUBLIC_KEY=" + vapidPublic
+#   비밀값 파일에 쓸 글자를 이어 붙이는 코드(값은 실행할 때 만들어져 저장소 밖 파일에만 저장). KEY= 모양 때문에 generic-api-key가 오탐 (docs/08 B-32)
+8efa5a2674464948428be2de46d74147d4e0415b:scripts/gen-push-keys.js:generic-api-key:23
