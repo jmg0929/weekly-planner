@@ -26,3 +26,12 @@ keywords = ["eyj"]
 description = "Supabase publishable key는 공개값"
 regexTarget = "match"
 regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']
+
+# 예외: 내일 알림(Web Push) VAPID 공개키
+# - 브라우저가 푸시 구독할 때 그대로 쓰는 공개값 (비밀키는 저장소 밖 → Supabase 함수 Secrets에만, docs/07 T26)
+# - 변수 이름 VAPID 안의 "API" 때문에 기본 규칙 generic-api-key가 잡음 → 그 한 줄 형식으로만 좁게 허용
+#   (P-256 공개키 65바이트 = 0x04로 시작 → base64url 87자, 'B'로 시작)
+[[allowlists]]
+description = "VAPID 공개키는 공개값"
+regexTarget = "line"
+regexes = ['''var VAPID_PUB = "B[A-Za-z0-9_-]{86}";''']

@@ -142,8 +142,9 @@ async function pushSubTests(A, B) {
   check("N-09", "push_subs: 키 형식이 틀리면 거부", r.status === 400, `${r.status}`);
   for (let i = 0; i < 9; i++) await api("POST", "/rest/v1/push_subs", { token: A.token, body: [sub("m" + i)] });
   r = await api("POST", "/rest/v1/push_subs", { token: A.token, body: [sub("over")] });
+  // 이미 있는 줄을 고치는 upsert는 PostgREST가 200(수정)으로 답함 — 새로 만들면 201. 둘 다 성공
   const again = await api("POST", "/rest/v1/push_subs?on_conflict=user_id,endpoint", { token: A.token, prefer: PUP, body: [{ ...a, hour: 22 }] });
-  check("N-10", "push_subs: 기기 11대째 거부 · 이미 있는 기기 시각 변경은 됨", r.status >= 400 && again.status === 201 && rows(again)[0] && rows(again)[0].hour === 22, `${r.status} / ${again.status}`);
+  check("N-10", "push_subs: 기기 11대째 거부 · 이미 있는 기기 시각 변경은 됨", r.status >= 400 && (again.status === 200 || again.status === 201) && rows(again)[0] && rows(again)[0].hour === 22, `${r.status} / ${again.status}`);
   r = await api("GET", "/rest/v1/push_subs?select=*");
   check("N-11", "push_subs: 로그인 안 한 요청(anon) → 데이터 없음", (r.status === 200 && rows(r).length === 0) || denied(r), `${r.status}`);
 }

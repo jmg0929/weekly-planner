@@ -129,6 +129,7 @@ Semgrep은 `.html` 안의 `<script>`를 읽지 못함 → `scripts/extract-inlin
 | Semgrep 실제 코드 | 0건 (오탐 3건 검토 후) · 변이 테스트 1건 탐지 |
 | `deploy.ps1 -DryRun` | 배포 전 검사 단계 통과 |
 | 내일 알림 테스트 (v63, CI `test` job) | `push.test.mjs` 38/38 · `sw-push.test.js` 8/8. RLS 워크플로에 `push_subs` N-01~11 추가 |
+| gitleaks 예외 추가 (v63) | 첫 실행에서 VAPID **공개키**를 `generic-api-key`로 탐지 → 검토 결과 공개값(브라우저 구독용) → Supabase 공개키와 같은 방식으로 **그 한 줄 형식만** 허용 (B-32). 비밀키 · 크론 비밀값은 저장소에 없음 |
 | GitHub Actions 첫 실행 | (아래 §7.1) |
 
 ### 7.1 GitHub Actions 첫 실행 (커밋 `be7a5d5`, 2026-11-11)
