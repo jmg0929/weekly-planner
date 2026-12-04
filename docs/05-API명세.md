@@ -142,6 +142,21 @@
 | 병렬 | R1~R3은 `Promise.all`로 동시, R4~R6도 동시 |
 | 응답 정제 | R1~R3 결과는 `ID_RE`·`sanitizeEvent`·`sanitizeCats`·prefs 키 검사 후 반영 |
 
+### 3.1 내일 알림 (v63)
+
+| # | 기능 | 메서드 | 경로 | 본문 | 응답 |
+|---|---|---|---|---|---|
+| R11 | 기기 등록 · 시각 변경 | POST | `/rest/v1/push_subs?on_conflict=user_id,endpoint` (`merge-duplicates`) | `{endpoint, p256dh, auth, hour, tz}` | `201`. 표가 없으면 `404` → `서버 준비 중이에요` |
+| R12 | 기기 삭제 (끄기 · 로그아웃) | DELETE | `/rest/v1/push_subs?endpoint=eq.<주소>` | — | `204` |
+| F1 | 테스트 발송 | POST | `/functions/v1/daily-push` (사용자 토큰) | `{mode:"test"}` | `200` · 기기 없음 `404` · 1분 안 다시 `429` |
+| F2 | 예약 발송 (pg_cron만) | POST | `/functions/v1/daily-push` + `x-cron-secret` | `{mode:"cron"}` | 비밀값이 틀리면 `401` (상수 시간 비교) |
+
+| 항목 | 설명 |
+|---|---|
+| CORS | 앱 주소 · 로컬 미리보기만 허용 |
+| 함수 JWT 검사 | 끔 (`--no-verify-jwt`) — F1은 함수가 `/auth/v1/user`로 직접 확인, F2는 비밀값으로 확인 |
+| 푸시 서버 요청 | `Content-Encoding: aes128gcm`, `TTL` 6시간, `Topic: daily`, VAPID `Authorization: vapid t=…, k=…`, 리다이렉트 안 따라감. 410 · 404면 그 기기 줄 삭제 |
+
 ## 4. 오류 → 한국어 메시지 매핑
 
 `authMsg(e)` (위에서부터 먼저 맞는 것):

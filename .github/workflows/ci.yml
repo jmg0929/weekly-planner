@@ -35,6 +35,10 @@ jobs:
         run: node tests/sw-cache-policy.test.js sw.js
       - name: 커밋 직전 비밀값 검사 규칙 테스트
         run: node tests/secret-guard.test.js
+      - name: 내일 알림 — 암호화(RFC 8291 예시값) · VAPID 서명 · 푸시 주소 허용 목록 · 요약 규칙
+        run: node tests/push.test.mjs
+      - name: 내일 알림 — 서비스워커 알림 표시 · 누르기
+        run: node tests/sw-push.test.js sw.js
 
   secrets:
     name: 비밀값 검사 (gitleaks)

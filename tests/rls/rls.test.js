@@ -112,6 +112,42 @@ async function prefsTests(A, B) {
   check("P-04", "prefs: B가 user_id=A로 upsert → 거부", denied(r), `${r.status}`);
 }
 
+// 내일 알림 기기 표(push_subs) — 본인 것만 + 서버만 쓰는 열(last_sent · last_test)은 앱이 못 바꿈 + 푸시 주소 허용 목록 + 기기 수 제한
+async function pushSubTests(A, B) {
+  const sub = (tag) => ({ endpoint: `https://web.push.apple.com/rls-${tag}-${rnd()}`, p256dh: "B" + "A".repeat(86), auth: "C".repeat(22), hour: 21, tz: "Asia/Seoul" });
+  const PUP = "resolution=merge-duplicates,return=representation";
+  const a = sub("a");
+  let r = await api("POST", "/rest/v1/push_subs?on_conflict=user_id,endpoint", { token: A.token, prefer: PUP, body: [a] });
+  check("N-01", "push_subs: 본인 기기 등록 · user_id 자동 = 본인", r.status === 201 && rows(r)[0] && rows(r)[0].user_id === A.id, `${r.status} ${JSON.stringify(r.json).slice(0, 120)}`);
+  r = await api("GET", "/rest/v1/push_subs?select=user_id,endpoint", { token: B.token });
+  check("N-02", "push_subs: B에게 A 기기 안 보임", r.status === 200 && !rows(r).some((x) => x.user_id === A.id), `${r.status}`);
+  r = await api("PATCH", `/rest/v1/push_subs?endpoint=eq.${encodeURIComponent(a.endpoint)}`, { token: B.token, prefer: "return=representation", body: { hour: 3 } });
+  check("N-03", "push_subs: B가 A 기기 시각 수정 → 0행", rows(r).length === 0, `${r.status} ${rows(r).length}`);
+  r = await api("DELETE", `/rest/v1/push_subs?endpoint=eq.${encodeURIComponent(a.endpoint)}`, { token: B.token, prefer: "return=representation" });
+  check("N-04", "push_subs: B가 A 기기 삭제 → 0행", rows(r).length === 0, `${r.status} ${rows(r).length}`);
+  r = await api("POST", "/rest/v1/push_subs", { token: B.token, body: [{ ...sub("b"), user_id: A.id }] });
+  check("N-05", "push_subs: B가 user_id=A로 기기 심기 → 거부", r.status >= 400, `${r.status}`);
+  r = await api("PATCH", `/rest/v1/push_subs?endpoint=eq.${encodeURIComponent(a.endpoint)}`, { token: A.token, body: { last_test: "2000-01-01T00:00:00Z" } });
+  check("N-06", "push_subs: 앱이 last_test 고치기(테스트 1분 제한 우회) → 거부", denied(r) || r.status === 400, `${r.status}`);
+  r = await api("PATCH", `/rest/v1/push_subs?endpoint=eq.${encodeURIComponent(a.endpoint)}`, { token: A.token, body: { last_sent: "2000-01-01" } });
+  check("N-07", "push_subs: 앱이 last_sent 고치기 → 거부", denied(r) || r.status === 400, `${r.status}`);
+  const badEps = ["https://evil.test/x", "http://web.push.apple.com/x", "https://web.push.apple.com.evil.test/x", "https://169.254.169.254/latest/meta-data"];
+  let allBad = true;
+  for (const ep of badEps) {
+    r = await api("POST", "/rest/v1/push_subs", { token: A.token, body: [{ ...sub("x"), endpoint: ep }] });
+    if (r.status !== 400) allBad = false;
+  }
+  check("N-08", "push_subs: 푸시 서버가 아닌 주소(SSRF) → 거부", allBad, `${r.status}`);
+  r = await api("POST", "/rest/v1/push_subs", { token: A.token, body: [{ ...sub("y"), p256dh: "short", auth: "x" }] });
+  check("N-09", "push_subs: 키 형식이 틀리면 거부", r.status === 400, `${r.status}`);
+  for (let i = 0; i < 9; i++) await api("POST", "/rest/v1/push_subs", { token: A.token, body: [sub("m" + i)] });
+  r = await api("POST", "/rest/v1/push_subs", { token: A.token, body: [sub("over")] });
+  const again = await api("POST", "/rest/v1/push_subs?on_conflict=user_id,endpoint", { token: A.token, prefer: PUP, body: [{ ...a, hour: 22 }] });
+  check("N-10", "push_subs: 기기 11대째 거부 · 이미 있는 기기 시각 변경은 됨", r.status >= 400 && again.status === 201 && rows(again)[0] && rows(again)[0].hour === 22, `${r.status} / ${again.status}`);
+  r = await api("GET", "/rest/v1/push_subs?select=*");
+  check("N-11", "push_subs: 로그인 안 한 요청(anon) → 데이터 없음", (r.status === 200 && rows(r).length === 0) || denied(r), `${r.status}`);
+}
+
 // 발견 사항(실패로 세지 않음): 미래 시각으로 저장하면 그 행이 잠김 — keep_newer가 시각 상한을 보지 않음
 async function futureClockFinding(A) {
   const id = "f" + rnd(), now = Date.now();
@@ -129,6 +165,7 @@ async function futureClockFinding(A) {
   console.log(`사용자 A · B 가입 (로컬)\n`);
   for (let i = 0; i < TABLES.length; i++) await tableTests(A, B, TABLES[i], i + 1);
   await prefsTests(A, B);
+  await pushSubTests(A, B);
   const f01 = await futureClockFinding(A);
 
   const pass = results.length - failed;

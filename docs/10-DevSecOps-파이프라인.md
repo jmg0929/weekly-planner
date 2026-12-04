@@ -128,6 +128,7 @@ Semgrep은 `.html` 안의 `<script>`를 읽지 못함 → `scripts/extract-inlin
 | Semgrep 규칙 테스트 | 3/3 규칙 통과 |
 | Semgrep 실제 코드 | 0건 (오탐 3건 검토 후) · 변이 테스트 1건 탐지 |
 | `deploy.ps1 -DryRun` | 배포 전 검사 단계 통과 |
+| 내일 알림 테스트 (v63, CI `test` job) | `push.test.mjs` 38/38 · `sw-push.test.js` 8/8. RLS 워크플로에 `push_subs` N-01~11 추가 |
 | GitHub Actions 첫 실행 | (아래 §7.1) |
 
 ### 7.1 GitHub Actions 첫 실행 (커밋 `be7a5d5`, 2026-11-11)

@@ -1,6 +1,6 @@
 // 주간 플래너 서비스워커 — 오프라인 지원
 // 앱을 바꿀 때는 아래 버전 숫자를 올리면 캐시가 갱신됩니다.
-const CACHE = "planner-v62";
+const CACHE = "planner-v63";
 const ASSETS = [
   "./",
   "./index.html",
@@ -45,4 +45,33 @@ self.addEventListener("fetch", (e) => {
         .catch(() => caches.match("./index.html"));
     })
   );
+});
+
+// 내일 알림: 서버(daily-push)가 보낸 요약을 알림으로 띄움 (내용은 이 기기 키로만 풀림)
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = {}; }
+  const s = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : "";
+  e.waitUntil(self.registration.showNotification(s(d.title, 60) || "주간 플래너", {
+    body: s(d.body, 700),   // 한 줄에 하나씩 최대 12줄(줄당 46자 이하) 들어가는 길이
+    icon: "./icon-192.png",
+    tag: "daily", // 새 요약이 오면 이전 것을 대체
+    data: { date },
+  }));
+});
+
+// 알림을 누르면: 열린 앱이 있으면 그 날짜로 이동, 없으면 새로 열기
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const date = (e.notification.data && e.notification.data.date) || "";
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) {
+      if (new URL(c.url).origin === self.location.origin && "focus" in c) {
+        c.postMessage({ type: "goto", date });
+        return c.focus();
+      }
+    }
+    return self.clients.openWindow("./" + (date ? "#d=" + date : ""));
+  }));
 });

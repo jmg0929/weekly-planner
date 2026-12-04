@@ -92,7 +92,7 @@ jobs:
           [ "$got" = "$want" ] || { echo "::error::사이트 버전 $got (기대 $want)"; exit 1; }
           echo "사이트 버전 $got 확인"
           [ "$(curl -fsS "$SITE/index.html?nc=$GITHUB_RUN_ID" | sha256sum)" = "$(sha256sum < index.html)" ] || { echo "::error::index.html 내용이 저장소와 달라요"; exit 1; }
-          for p in deploy.ps1 supabase/schema.sql tests/sw-cache-policy.test.js scripts/secret-guard.js; do
+          for p in deploy.ps1 supabase/schema.sql supabase/functions/daily-push/index.ts tests/sw-cache-policy.test.js scripts/secret-guard.js; do
             # 5xx · 연결 실패(000)는 Pages 쪽 일시 오류 → 5초 간격 5번까지 다시 물어봄 (공개 여부를 모르는 상태)
             for i in 1 2 3 4 5; do
               code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE/$p?nc=$GITHUB_RUN_ID-$i")
