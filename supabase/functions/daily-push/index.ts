@@ -60,9 +60,10 @@ type Sub = { user_id: string; endpoint: string; p256dh: string; auth: string; ho
 async function deliver(vapid: Awaited<ReturnType<typeof importVapid>>, s: Sub, payload: unknown) {
   const where = `user_id=eq.${q(s.user_id)}&endpoint=eq.${q(s.endpoint)}`;
   if (!allowedEndpoint(s.endpoint)) { await db("DELETE", "push_subs?" + where); return "bad"; }
-  const r = await sendPush(s, payload, vapid, SUBJECT, { topic: "daily" });
+  // Topic 헤더는 안 씀: 애플이 400 BadWebPushTopic으로 거절(B-34). 덮어쓰기는 서비스워커 tag "daily"가 함
+  const r = await sendPush(s, payload, vapid, SUBJECT);
   if (r.gone) { await db("DELETE", "push_subs?" + where); return "gone"; }   // 알림 끈 기기 · 앱 삭제
-  return r.ok ? "ok" : "fail:" + r.status;
+  return r.ok ? "ok" : "fail:" + r.status + (r.reason ? ":" + r.reason : "");
 }
 
 async function runCron(vapid: Awaited<ReturnType<typeof importVapid>>) {
@@ -103,9 +104,12 @@ async function runTest(req: Request, vapid: Awaited<ReturnType<typeof importVapi
   const local = localNow(subs[0].tz), ds = addDay(local.date);
   const dg = await digestFor(user.id, ds)
     || { title: "알림 켜짐", body: `매일 ${subs[0].hour}시에 내일 일정을 알려 드려요`, date: ds };
+  // 푸시 서버가 받았는지(sent)와 거절 이유(상태 코드만)를 앱에 돌려줌 — "보냈어요"는 실제로 받아 줬을 때만
   let sent = 0;
-  for (const s of subs) if (await deliver(vapid, s, dg) === "ok") sent++;
-  return json(req, 200, { sent });
+  const fail: string[] = [];
+  for (const s of subs) { const r = await deliver(vapid, s, dg); if (r === "ok") sent++; else fail.push(r); }
+  if (fail.length) console.warn("test", fail.join(","));
+  return json(req, 200, { sent, fail });
 }
 
 Deno.serve(async (req) => {

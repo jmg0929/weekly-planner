@@ -155,7 +155,7 @@
 |---|---|
 | CORS | 앱 주소 · 로컬 미리보기만 허용 |
 | 함수 JWT 검사 | 끔 (`--no-verify-jwt`) — F1은 함수가 `/auth/v1/user`로 직접 확인, F2는 비밀값으로 확인 |
-| 푸시 서버 요청 | `Content-Encoding: aes128gcm`, `TTL` 6시간, `Topic: daily`, VAPID `Authorization: vapid t=…, k=…`, 리다이렉트 안 따라감. 410 · 404면 그 기기 줄 삭제 |
+| 푸시 서버 요청 | `Content-Encoding: aes128gcm`, `TTL` 6시간, VAPID `Authorization: vapid t=…, k=…`, 리다이렉트 안 따라감. 410 · 404면 그 기기 줄 삭제. `Topic` 헤더는 안 보냄(애플 400 `BadWebPushTopic`, B-34) — 대체는 서비스워커 `tag`. 거절 시 응답 본문에서 `reason` 영문 이름만 꺼내 기록 |
 
 ## 4. 오류 → 한국어 메시지 매핑
 

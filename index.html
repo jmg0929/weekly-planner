@@ -3499,14 +3499,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   function notiSay(t){ notiMsg.textContent=t||""; notiMsg.hidden=!t; }
 
   // 미리 보기: 서버 함수(digest.js)와 같은 규칙으로 이 기기에서 만들어 봄
-  function hmText(m){ return Math.floor(m/60)+":"+pad(m%60); }
+  function hmText(m){ return pad(Math.floor(m/60))+":"+pad(m%60); }   // 540 → "09:00" (알림용)
   function tomorrowDigest(){
     var d=addDays(startOfDay(new Date()),1), ds=ymd(d);
     var evs=eventsForDate(d).slice().sort(evSortAD), pins=[], lines=[];   // 일정 = 반복 + 특정 날짜, 할 일 = 달력 표시 카테고리만
     todos.forEach(function(t){ if(t.date===ds && !t.done && isPinTodo(t)) pins.push(t.title.slice(0,40)); });
     // 한 줄에 하나씩 (서버 digest.js와 같은 규칙 · 12줄 넘으면 마지막 줄 "외 n")
-    pins.forEach(function(t){ lines.push("D-1 "+t); });
-    evs.forEach(function(e){ lines.push((e.allDay ? "종일 " : hmText(e.start)+" ")+evLabel(e).slice(0,40)); });
+    pins.forEach(function(t){ lines.push("[중요] "+t); });
+    evs.forEach(function(e){ lines.push((e.allDay ? "종일 " : hmText(e.start)+" – "+hmText(e.end)+" ")+evLabel(e).slice(0,40)); });
     if(lines.length>12) lines=lines.slice(0,11).concat("외 "+(lines.length-11));
     return { title:"내일 "+(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+DOW[wd(d)]+")", body:lines.join("\n") };
   }
@@ -3605,7 +3605,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       return fetch(SB_URL+"/functions/v1/daily-push", { method:"POST", headers:{ apikey:SB_KEY, Authorization:"Bearer "+tok, "Content-Type":"application/json" }, body:JSON.stringify({ mode:"test" }), cache:"no-store" });
     }).then(function(r){
       return r.text().then(function(t){ var j={}; try{ j=JSON.parse(t); }catch(e){}
-        notiSay(r.ok ? "보냈어요" : r.status===429 ? "1분 뒤에 다시 해 주세요" : j.error==="no-device" ? "알림을 껐다 다시 켜 주세요" : r.status===404 ? "서버 준비 중이에요" : "보내지 못했어요");
+        var code=(j.fail||[]).map(String).join(" ").match(/fail:(\d{3})/);   // 푸시 서버 거절 코드(숫자만 표시)
+        notiSay(r.ok && j.sent>0 ? "보냈어요" : r.ok && String(j.fail||"").indexOf("gone")>=0 ? "알림을 껐다 다시 켜 주세요" : r.ok ? "보내지 못했어요"+(code ? " ("+code[1]+")" : "") : r.status===429 ? "1분 뒤에 다시 해 주세요" : j.error==="no-device" ? "알림을 껐다 다시 켜 주세요" : r.status===404 ? "서버 준비 중이에요" : "보내지 못했어요");
       });
     }).catch(function(e){ notiSay(notiErr(e) || "보내지 못했어요"); })
       .then(function(){ notiBusy=false; renderNoti(); });

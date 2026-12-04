@@ -1,6 +1,6 @@
 // 주간 플래너 서비스워커 — 오프라인 지원
 // 앱을 바꿀 때는 아래 버전 숫자를 올리면 캐시가 갱신됩니다.
-const CACHE = "planner-v64";
+const CACHE = "planner-v65";
 const ASSETS = [
   "./",
   "./index.html",
@@ -54,7 +54,7 @@ self.addEventListener("push", (e) => {
   const s = (v, n) => (typeof v === "string" ? v.slice(0, n) : "");
   const date = /^\d{4}-\d{2}-\d{2}$/.test(d.date) ? d.date : "";
   e.waitUntil(self.registration.showNotification(s(d.title, 60) || "주간 플래너", {
-    body: s(d.body, 700),   // 한 줄에 하나씩 최대 12줄(줄당 46자 이하) 들어가는 길이
+    body: s(d.body, 700),   // 한 줄에 하나씩 최대 12줄(줄당 54자 이하: "09:00 – 11:00 " + 제목 40자) 들어가는 길이
     icon: "./icon-192.png",
     tag: "daily", // 새 요약이 오면 이전 것을 대체
     data: { date },

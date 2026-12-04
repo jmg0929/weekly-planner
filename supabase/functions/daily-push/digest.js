@@ -20,7 +20,8 @@ export function addDay(ds, n = 1) {
 }
 const wdOf = (ds) => (new Date(ds + "T00:00:00Z").getUTCDay() + 6) % 7;   // 월=0 … 일=6 (앱과 같음)
 export const MAX_LINES = 12;
-const hm = (m) => Math.floor(m / 60) + ":" + String(m % 60).padStart(2, "0");
+const hm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");   // 540 → "09:00"
+export const PIN_MARK = "[중요] ";   // 시험 · 마감 줄 앞 (앱 미리 보기와 같음)
 
 // 이 시각(로컬 시)에 보낼 차례인지: 고른 시각부터 2시간 안, 오늘 아직 안 보냄 (한 번 놓쳐도 다음 실행에서 보냄)
 export function isDue(sub, local) {
@@ -44,13 +45,13 @@ export function eventsOn(events, ds, hidden = {}) {
       const end = e.allDay === true && DATE_RE.test(e.endDate) ? e.endDate : e.date;
       if (!(ds >= e.date && ds <= end)) continue;
     } else continue;
-    out.push({ title: str(e.title, 40) || "제목 없음", start: st, allDay: e.allDay === true });
+    out.push({ title: str(e.title, 40) || "제목 없음", start: st, end: en, allDay: e.allDay === true });
   }
   return out.sort((a, b) => (b.allDay ? 1 : 0) - (a.allDay ? 1 : 0) || a.start - b.start);
 }
 
 // 알림 내용: 없으면 null (보내지 않음)
-// 예) 제목 "내일 11월 19일 (목)" / 내용 "D-1 중간고사\n9:00 운영체제\n13:00 자료구조" — 한 줄에 하나씩
+// 예) 제목 "내일 11월 19일 (목)" / 내용 "[중요] 중간고사\n09:00 – 10:30 운영체제\n13:00 – 14:30 자료구조" — 한 줄에 하나씩
 // 일정 = 반복(요일) 일정 + 특정 날짜 일정, 할 일 = 달력에 표시하는 카테고리(시험 · 마감 등)만. 일반 할 일은 넣지 않음
 export function buildDigest({ events = [], todos = [], todoCats = [], hidden = {} }, ds) {
   const pinCat = {};
@@ -65,8 +66,8 @@ export function buildDigest({ events = [], todos = [], todoCats = [], hidden = {
   }
   if (!evs.length && !pins.length) return null;
 
-  // 한 줄에 하나씩: 시험 · 마감(D-1) 먼저, 그다음 일정 시간순. 푸시 한 통 크기(4KB) 때문에 MAX_LINES 넘으면 마지막 줄 "외 n"
-  const all = pins.map((t) => "D-1 " + t).concat(evs.map((e) => (e.allDay ? "종일 " : hm(e.start) + " ") + e.title));
+  // 한 줄에 하나씩: 시험 · 마감([중요]) 먼저, 그다음 일정(시작 – 끝) 시간순. 푸시 한 통 크기(4KB) 때문에 MAX_LINES 넘으면 마지막 줄 "외 n"
+  const all = pins.map((t) => PIN_MARK + t).concat(evs.map((e) => (e.allDay ? "종일 " : hm(e.start) + " – " + hm(e.end) + " ") + e.title));
   const lines = all.length > MAX_LINES ? all.slice(0, MAX_LINES - 1).concat(`외 ${all.length - MAX_LINES + 1}`) : all;
   const [, m, d] = ds.split("-").map(Number);
   return { title: `내일 ${m}월 ${d}일 (${WD[wdOf(ds)]})`, body: lines.join("\n"), date: ds };

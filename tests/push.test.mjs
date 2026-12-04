@@ -121,18 +121,19 @@ const todos = [
 const dg = buildDigest({ events, todos, todoCats }, D);
 ok("PD-03 제목 = 내일 날짜 · 요일", dg.title === "내일 11월 19일 (목)", dg.title);
 const lines = dg.body.split("\n");
-ok("PD-04 시험 · 마감은 맨 위, 한 줄에 하나씩 D-1", lines.slice(0, 3).join("|") === "D-1 중간고사|D-1 과제 마감|D-1 퀴즈", lines.slice(0, 3).join("|"));
-ok("PD-05 일정은 종일 먼저 · 시간순, 한 줄에 하나씩 전부", lines.slice(3).join("|") === "종일 여행|9:00 운영체제|13:00 자료구조|19:00 약속", lines.slice(3).join("|"));
+ok("PD-04 시험 · 마감은 맨 위, 한 줄에 하나씩 [중요]", lines.slice(0, 3).join("|") === "[중요] 중간고사|[중요] 과제 마감|[중요] 퀴즈", lines.slice(0, 3).join("|"));
+ok("PD-05 일정은 종일 먼저 · 시간순, 시작 – 끝, 한 줄에 하나씩 전부", lines.slice(3).join("|") === "종일 여행|09:00 – 10:30 운영체제|13:00 – 14:30 자료구조|19:00 – 20:00 약속", lines.slice(3).join("|"));
 ok("PD-06 일반 할 일은 알림에 안 나옴 (달력 표시 카테고리만)", lines.length === 7 && !/할 일|빨래|장보기/.test(dg.body), dg.body);
-ok("PD-07 제목의 제어 문자 · 줄바꿈은 공백으로 (알림 줄 깨짐 방지)", !/[\u0000-\u001f]/.test(buildDigest({ todos: [{ title: "a\nb\u0000c", date: D, cat: "exam" }], todoCats }, D).body.split("\n")[0].replace(/^D-1 /, "")));
+ok("PD-07 제목의 제어 문자 · 줄바꿈은 공백으로 (알림 줄 깨짐 방지)", !/[\u0000-\u001f]/.test(buildDigest({ todos: [{ title: "a\nb\u0000c", date: D, cat: "exam" }], todoCats }, D).body.split("\n")[0].replace(/^\[중요\] /, "")));
 ok("PD-08 아무것도 없으면 null (알림 안 보냄)", buildDigest({ events: [], todos: [{ title: "x", date: D, done: true }] }, D) === null);
-ok("PD-09 일정만 1개", buildDigest({ events: [events[6]] }, D).body === "19:00 약속");
+ok("PD-09 일정만 1개", buildDigest({ events: [events[6]] }, D).body === "19:00 – 20:00 약속");
 ok("PD-10 일반 할 일만 있으면 null (알림 안 보냄)", buildDigest({ todos: [{ title: "빨래", date: D, cat: "home" }, { title: "장보기", date: D }], todoCats }, D) === null);
-ok("PD-11 반복 일정만 있어도 보냄", buildDigest({ events: [events[0]] }, D).body === "9:00 운영체제");
+ok("PD-11 반복 일정만 있어도 보냄", buildDigest({ events: [events[0]] }, D).body === "09:00 – 10:30 운영체제");
 const many = Array.from({ length: 30 }, (_, i) => ({ type: "appointment", title: "일정".repeat(20) + i, date: D, start: i * 30, end: i * 30 + 20 }));
 const big = buildDigest({ events: many }, D);
 const bl = big.body.split("\n");
 ok("PD-12 많으면 12줄까지, 마지막 줄 외 n", bl.length === MAX_LINES && bl[MAX_LINES - 1] === "외 19", `${bl.length} ${bl[bl.length - 1]}`);
+ok("PD-14 가장 긴 본문도 서비스워커 표시 한도(700자) 안", big.body.length <= 700, String(big.body.length));
 ok("PD-13 가장 긴 알림도 푸시 한 통(4KB)에 들어감", Buffer.byteLength(JSON.stringify(big)) < 3000, String(Buffer.byteLength(JSON.stringify(big))));
 
 // ---- 5) 보낼 시각 · 시간대 ----
@@ -147,5 +148,11 @@ ok("PT-06 오늘 이미 보냈으면 안 보냄", !isDue({ hour: 21, last_sent: 
 ok("PT-07 한 번 놓쳐도 2시간 안이면 보냄 · 그 뒤는 안 보냄", isDue({ hour: 19, last_sent: null }, L) && !isDue({ hour: 18, last_sent: null }, L));
 ok("PT-08 고른 시각 전이면 안 보냄", !isDue({ hour: 22, last_sent: null }, L));
 
+// 애플 실제 거절(B-34): Topic 헤더 → 400 BadWebPushTopic. 발송 함수는 Topic을 넘기지 않아야 함
+const idx = (await import("node:fs")).readFileSync(new URL("../supabase/functions/daily-push/index.ts", import.meta.url), "utf8");
+ok("PS-10 발송 함수가 Topic 헤더를 안 보냄 (애플 400 방지)", !/topic\s*:/i.test(idx.replace(/\/\/.*$/gm, "")));
+const r5 = await sendPush({ endpoint: ep, p256dh: uaPubB64, auth: b64u(authSecret) }, {}, vapid, "x", { fetchFn: async () => new Response(JSON.stringify({ reason: "BadWebPushTopic" }), { status: 400 }) });
+const r6 = await sendPush({ endpoint: ep, p256dh: uaPubB64, auth: b64u(authSecret) }, {}, vapid, "x", { fetchFn: async () => new Response("\"reason\":\"<b>x\"", { status: 400 }) });
+ok("PS-11 거절 이유는 영문 이름만 꺼냄", r5.reason === "BadWebPushTopic" && !r5.ok && r6.reason === "");
 console.log(`push 테스트: ${pass} 통과, ${fail} 실패`);
 if (fail) process.exit(1);

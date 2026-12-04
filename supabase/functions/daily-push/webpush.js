@@ -94,5 +94,12 @@ export async function sendPush(sub, payload, vapid, subject, { ttl = 6 * 3600, f
   };
   if (topic) headers.Topic = topic;   // 같은 topic이면 아직 안 받은 이전 알림을 대체
   const r = await fetchFn(sub.endpoint, { method: "POST", headers, body, redirect: "error" });
-  return { ok: r.status >= 200 && r.status < 300, gone: r.status === 404 || r.status === 410, status: r.status };
+  const ok = r.status >= 200 && r.status < 300;
+  // 거절 이유: 애플은 {"reason":"BadTopic"} 같은 이름을 줌 → 영문 이름만 꺼냄(그 외 본문은 버림)
+  let reason = "";
+  if (!ok && typeof r.text === "function") {
+    const t = await r.text().catch(() => "");
+    reason = (/"reason"\s*:\s*"([A-Za-z]{1,40})"/.exec(t) || [])[1] || "";
+  }
+  return { ok, gone: r.status === 404 || r.status === 410, status: r.status, reason };
 }
