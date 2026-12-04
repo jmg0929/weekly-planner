@@ -7,7 +7,7 @@
 |---|---|
 | 서비스 주소 | https://jmg0929.github.io/weekly-planner/ |
 | 저장소 | `jmg0929/weekly-planner` (GitHub, Public) |
-| 개발 기간 | 2026-08-31 ~ 2026-12-04 (커밋 69개, 서비스워커 캐시 `planner-v1` → `planner-v65`) |
+| 개발 기간 | 2026-08-31 ~ 2026-12-04 (커밋 71개, 서비스워커 캐시 `planner-v1` → `planner-v65`) |
 | 개발 형태 | 1인 개발 (기획·디자인·구현·테스트·배포), 실사용자 = 본인 |
 | 규모 | `index.html` 약 3,390줄 (HTML·CSS·JS 한 파일), `sw.js` 48줄, `supabase/schema.sql` 94줄 |
 
@@ -119,6 +119,7 @@ flowchart LR
 | 08 | [테스트](08-테스트.md) | 테스트 전략·환경, 테스트 케이스, 회귀 방법, 테스트 중 발견한 버그 |
 | 09 | [릴리즈노트 · 회고](09-릴리즈노트-회고.md) | 버전 이력(planner-vN ↔ 커밋), 백로그, 회고 |
 | 10 | [DevSecOps 파이프라인](10-DevSecOps-파이프라인.md) | CI 보안 자동화: 커밋 직전 훅 · gitleaks · Semgrep 사용자 규칙 · CodeQL · 공급망 보안, 오탐 검토 기록 · RLS 공격 테스트 · ZAP · 배포 승인 게이트 |
+| 11 | [UI 변천사](11-UI-변천사.md) | 대표 화면 사진으로 본 v1 → v65 (흑백 전환 · 탭 추가 흐름) |
 
 ## 6. 개발 타임라인
 
