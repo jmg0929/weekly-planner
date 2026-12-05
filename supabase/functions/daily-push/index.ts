@@ -1,5 +1,5 @@
 // 내일 알림 보내기 (Supabase Edge Function: daily-push)
-// - mode "cron": 15분마다 DB 스케줄러(pg_cron)가 부름 → 고른 시각이 된 기기에 "내일 요약" 푸시
+// - mode "cron": 매시 정각 DB 스케줄러(pg_cron)가 부름 → 고른 시각이 된 기기에 "내일 요약" 푸시
 // - mode "test": 앱의 [테스트] 버튼 → 로그인한 본인 기기에만, 1분에 한 번
 // 필요한 비밀값(대시보드 → Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, CRON_SECRET
 // SUPABASE_URL · 서버 키는 Supabase가 자동으로 넣어 줌 (코드 · 저장소에 키를 두지 않음)
