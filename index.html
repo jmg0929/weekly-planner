@@ -582,8 +582,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bk-cap{font-size:12px;color:var(--muted);font-weight:500;text-align:center;margin-top:14px;line-height:1.55}
 
 /* ---------- 아래 떠 있는 탭 바 (리퀴드 글라스) ---------- */
+/* 탭 바 + 오른쪽 따로 떨어진 "오늘" 버튼을 한 줄로 가운데 */
+.dock{position:fixed;left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px}
+.tday-fab{width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);
+  box-shadow:0 8px 28px rgba(0,0,0,.18);transition:transform .1s}
+.tday-fab:active{transform:scale(.92)}
+.tday-fab svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .tabbar{
-  position:fixed;left:50%;bottom:calc(10px + var(--sab));transform:translateX(-50%);z-index:30;
   display:flex;gap:4px;padding:5px;border-radius:999px;
   background:color-mix(in srgb,var(--surface) 58%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);
@@ -701,6 +706,56 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* ---------- 할 일: 주간 목록과 같은 2×4 배치, 하지만 "선으로 나뉜 판" 대신 "회색 바탕 위 카드" ---------- */
 .planner.todo .dayhead,.planner.todo #scroll,.planner.todo #agenda,.planner.todo #modeBtn{display:none}
 .planner:not(.todo) #todos{display:none}
+
+/* ---------- 오늘 (v66): 일정 타임라인 · 할 일(제목 줄 % + 얇은 막대, 카테고리별) ---------- */
+.planner.is-today .dayhead,.planner.is-today #scroll,.planner.is-today #modeBtn,.planner.is-today .navgrp,.planner.is-today .tcaret{display:none}
+.planner:not(.is-today) #today{display:none}
+.planner.is-today .title{cursor:default}
+.planner.is-today .title .range{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.tdy-page{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+  border-top:1px solid var(--line);padding:22px 20px calc(96px + var(--sab))}
+.tdy-page::-webkit-scrollbar{display:none}
+/* 섹션 제목: 일정 · 할 일 (할 일 제목 줄 오른쪽 = 오늘 할 일 전체 완료 %) */
+.tdy-sec{display:flex;align-items:baseline;gap:6px;margin:0 2px 14px;font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.tdy-sec>span{font-size:15px;font-weight:700;color:var(--muted)}
+.tdy-sec .tdy-pct{margin-left:auto;font-size:28px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--ink)}
+.tdy-sec .tdy-pct small{font-size:15px;margin-left:1px}
+.tdy-sec.has-bar{margin-bottom:12px}
+.tdy-bar{height:4px;border-radius:2px;background:var(--surface-2);margin:0 2px 8px;overflow:hidden}
+.tdy-bar i{display:block;height:100%;border-radius:2px;background:var(--ink);transition:width .45s ease}
+.tdy-sum{margin:0 2px 18px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.tdy-sum b{color:var(--ink);font-weight:800}
+.tdy-sum.done{font-size:14px;font-weight:700;color:var(--ink)}   /* 다 끝낸 날: 요약 줄 → "오늘도 수고했어요" */
+.tdy-empty{padding:0 2px 30px;font-size:14px;font-weight:600;color:var(--muted)}
+.tdy-evs{margin-bottom:22px}
+.tdy-ev{display:flex;gap:12px;cursor:pointer}
+.tdy-tm{flex:none;width:42px;display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:1px}
+.tdy-tm b{font-size:14px;font-weight:800;color:var(--ink);line-height:18px}
+.tdy-tm i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted)}
+.tdy-rail{position:relative;flex:none;width:10px}
+.tdy-rail::before{content:"";position:absolute;left:50%;top:6px;bottom:-6px;width:1.5px;margin-left:-.75px;background:var(--line)}
+.tdy-ev:last-child .tdy-rail::before{display:none}
+.tdy-rail span{position:absolute;left:0;top:5px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:1.6px solid var(--line-strong);background:var(--bg)}
+.tdy-body{flex:1;min-width:0;padding-bottom:18px}
+.tdy-tt{font-size:15.5px;font-weight:700;line-height:20px;letter-spacing:-.02em;color:var(--ink);word-break:break-word}
+.tdy-sub{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
+/* 다음 일정: 점과 "n분 후" 글자에만 시간표 현재 시각 선과 같은 색(--now) — 바탕 · 테두리 없이 (애플 캘린더 '다음 일정' 위젯 방식) */
+.tdy-ev.next .tdy-rail span{background:var(--now);border-color:var(--now)}
+.tdy-ev.next .tdy-sub{color:var(--now);font-weight:800}
+.tdy-ev.past .tdy-tm b,.tdy-ev.past .tdy-tt{color:var(--muted);font-weight:600}
+.tdy-ev:active .tdy-tt{opacity:.6}
+.tdy-grp{margin-bottom:20px}
+.tdy-gh{display:flex;align-items:center;gap:7px;margin:0 2px 2px;font-size:13px;font-weight:800;color:var(--ink-2)}
+.tdy-gh .cdot{width:7px;height:7px;border-radius:50%;flex:none}
+.tdy-gh .n{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--muted)}
+.tdy-list .titem{gap:12px;padding:11px 2px;margin:0;border-top:1px solid var(--line);border-radius:0;background:none}
+.tdy-list .titem:first-child{border-top:none}
+.tdy-list .tchk{width:21px;height:21px;margin-top:0;border-radius:6px}
+.tdy-list .tchk svg{width:12px;height:12px}
+.tdy-list .tchk::after{inset:-9px}
+.tdy-list .ttx{font-size:15px;line-height:1.4;cursor:pointer;--tcard:var(--bg)}
+.tdy-list .titem.pin,.tdy-list .titem.pin.done{background:none;padding:11px 2px;margin:0}
+.tdy-list .tdday{font-size:12px}
 .planner.todo .title .range{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .todos{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
   background:var(--tpage);border-top:1px solid var(--line);padding:5px 5px calc(78px + var(--sab))}
@@ -907,14 +962,19 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   <div class="agenda" id="agenda"><div class="agrid" id="agrid"></div><div class="mview" id="mview" style="display:none"></div></div>
   <!-- 할 일 체크리스트 (일정과 따로) -->
   <div class="todos" id="todos"><div class="tgrid" id="tgrid"></div></div>
+  <!-- 오늘: 오늘 일정 + 할 일 한 화면 -->
+  <div class="tdy-page" id="today"></div>
 </div>
 
-<!-- 아래 탭 바: 시간표 / 주간 목록 -->
+<!-- 아래 탭 바: 시간표 / 주간 목록 + 따로 떨어진 오늘 버튼 -->
+<div class="dock">
 <nav class="tabbar" id="tabbar" aria-label="보기 전환">
   <button id="tabList" aria-label="주간 목록 보기" title="캘린더 (1)"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg></button>
   <button id="tabGrid" aria-label="시간표 보기" title="시간표 (2)"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M9 9.5v11M8 2.5v4M16 2.5v4"/></svg></button>
   <button id="tabTodo" aria-label="할 일 보기" title="할 일 (3)"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M8 12.3l2.8 2.8 5.4-5.6"/></svg></button>
 </nav>
+<button class="tday-fab" id="tabToday" aria-label="오늘 보기" title="오늘 (4)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
+</div>
 
 <div class="scrim" id="scrim"></div>
 
@@ -1289,7 +1349,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   var winStart = startOfDay(new Date()); // N일 모드의 첫날
   // 화면 형식: "grid"=시간표 / "list"=주간 목록 (왼쪽 위 달력 + 요일별 칸)
   // 화면 형식: + "todo"=할 일 체크리스트
-  var layout = (function(){ try{ var l=localStorage.getItem("weekly-planner-layout"); return (l==="grid"||l==="todo") ? l : "list"; }catch(e){ return "list"; } })();   // 처음엔 첫 번째 탭(캘린더)
+  var layout = (function(){ try{ var l=localStorage.getItem("weekly-planner-layout"); return (l==="grid"||l==="todo"||l==="today") ? l : "list"; }catch(e){ return "list"; } })();   // 처음엔 첫 번째 탭(캘린더)
   var listMode = (function(){ try{ return localStorage.getItem("weekly-planner-listmode")==="month" ? "month" : "week"; }catch(e){ return "week"; } })();   // 주간 목록 탭: 주 ⇄ 월
   var calMonth = null;                // 주간 목록의 미니 달력이 보여주는 달 (null이면 선택한 주의 달)
   var editId = null;
@@ -1454,7 +1514,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   var plannerEl=document.querySelector(".planner");
   var agendaEl=document.getElementById("agenda"), agridEl=document.getElementById("agrid"), mviewEl=document.getElementById("mview");
   var tabbarEl=document.getElementById("tabbar");
-  var tabGridBtn=document.getElementById("tabGrid"), tabListBtn=document.getElementById("tabList"), tabTodoBtn=document.getElementById("tabTodo");
+  var tabGridBtn=document.getElementById("tabGrid"), tabListBtn=document.getElementById("tabList"), tabTodoBtn=document.getElementById("tabTodo"), tabTodayBtn=document.getElementById("tabToday");
 
   // ---- 주간 목록 보기 ----
   function renderAgenda(){
@@ -1654,6 +1714,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   tabGridBtn.onclick=function(){ setLayout("grid"); };
   tabListBtn.onclick=function(){ if(layout==="list") setListMode(listMode==="month" ? "week" : "month"); else setLayout("list"); };   // 캘린더 탭에서 한 번 더 누르면 주 ⇄ 월
   tabTodoBtn.onclick=function(){ setLayout("todo"); };
+  tabTodayBtn.onclick=function(){ setLayout("today"); };
   window.addEventListener("resize", function(){ if(layout!=="grid") bgRender(); });
   // 사용자가 누르지 않았는데 오는 다시 그리기(1분 타이머 · 화면 크기 변경 · 동기화)는
   // 할 일을 꾹 누르거나 끄는 중, 체크 뒤 1.5초 정리 대기 중이면 건너뜀 → 끝날 때 tdDrop · settleTodos가 다시 그림
@@ -1664,11 +1725,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     autoCompletePins();
     plannerEl.classList.toggle("list", layout==="list");
     plannerEl.classList.toggle("todo", layout==="todo");
+    plannerEl.classList.toggle("is-today", layout==="today");
     tabGridBtn.classList.toggle("on", layout==="grid");
     tabListBtn.classList.toggle("on", layout==="list");
     tabTodoBtn.classList.toggle("on", layout==="todo");
-    document.getElementById("addBtn").setAttribute("aria-label", layout==="todo" ? "할 일 추가" : "일정 추가");
+    tabTodayBtn.classList.toggle("on", layout==="today");
+    document.getElementById("addBtn").setAttribute("aria-label", (layout==="todo"||layout==="today") ? "할 일 추가" : "일정 추가");
     if(layout==="todo"){ renderTodos(); return; }
+    if(layout==="today"){ renderToday(); return; }
     syncModeBtn();
     if(layout==="list"){ if(listMode==="month") renderMonth(); else renderAgenda(); return; }
     var isDay = (view==="day");
@@ -1890,6 +1954,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     });
   }
   function goPrev(){
+    if(layout==="today") return;   // 오늘 화면은 넘기지 않음
     if(layout!=="grid"){ anchor = (layout==="list" && listMode==="month") ? monthStep(-1) : addDays(weekStartOf(anchor),-7); calMonth=null; render(); var ag=(layout==="todo")?tgridEl:(listMode==="month"?mviewEl:agridEl); ag.classList.remove("anim-next","anim-prev"); void ag.offsetWidth; ag.classList.add("anim-prev"); return; }
     if(view==="day"){ selDate=ymd(addDays(parseYmd(selDate),-1)); anchor=parseYmd(selDate); }
     else if(mode!=="7"){ winStart=addDays(winStart,-1); anchor=winStart; }   // 하루씩 미끄러지기
@@ -1897,6 +1962,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     render(); animateNav(-1);
   }
   function goNext(){
+    if(layout==="today") return;
     if(layout!=="grid"){ anchor = (layout==="list" && listMode==="month") ? monthStep(1) : addDays(weekStartOf(anchor),7); calMonth=null; render(); var ag=(layout==="todo")?tgridEl:(listMode==="month"?mviewEl:agridEl); ag.classList.remove("anim-next","anim-prev"); void ag.offsetWidth; ag.classList.add("anim-next"); return; }
     if(view==="day"){ selDate=ymd(addDays(parseYmd(selDate),1)); anchor=parseYmd(selDate); }
     else if(mode!=="7"){ winStart=addDays(winStart,1); anchor=winStart; }
@@ -1905,6 +1971,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   }
   document.getElementById("todayBtn").onclick=function(){ anchor=new Date(); selDate=ymd(new Date()); winStart=startOfDay(new Date()); calMonth=null; render(); if(layout==="grid") scrollToNow(); };
   document.getElementById("addBtn").onclick=function(){
+    if(layout==="today"){ openTodo(null, ymd(new Date())); return; }   // 오늘 화면: 오늘 할 일 추가
     if(layout==="todo"){ var mon=weekStartOf(anchor), t=startOfDay(new Date()); openTodo(null, ymd((t>=mon && t<addDays(mon,7)) ? t : mon)); }
     else if(layout==="list" && listMode==="month") openAdd(ymd(anchor), 9*60, true);
     else if(layout==="list"){ var wsL=weekStartOf(anchor), tL=startOfDay(new Date()); openAdd(ymd((tL>=wsL && tL<addDays(wsL,7)) ? tL : wsL), 9*60, true); }   // 주간 목록: 그 주(오늘이 있으면 오늘)
@@ -1976,7 +2043,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       return;
     }
     if(top || e.repeat) return;
-    var k={ KeyN:"addBtn", KeyT:"todayBtn", Digit1:"tabList", Digit2:"tabGrid", Digit3:"tabTodo" }[e.code];   // code라서 한글 자판이어도 동작
+    var k={ KeyN:"addBtn", KeyT:"todayBtn", Digit1:"tabList", Digit2:"tabGrid", Digit3:"tabTodo", Digit4:"tabToday" }[e.code];   // code라서 한글 자판이어도 동작
     if(k){ e.preventDefault(); document.getElementById(k).click(); }
   });
   // 예전엔 "한 번 밀면 한 번"이었는데, 관성 신호가 계속 들어와 다음 밀기까지 막혀 연속으로 못 넘겼음
@@ -2018,6 +2085,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   // 제목 탭 -> 날짜로 점프
   var jumpDate=document.getElementById("jumpDate");
   document.getElementById("titleBtn").addEventListener("click", function(){
+    if(layout==="today") return;
     if(layout==="grid"){ openBigCal(); return; }   // 시간표: 큰 달력에서 날짜 고르기 (지금 보이는 날들 표시)
     jumpDate.value = (layout!=="grid") ? ymd(weekStartOf(anchor)) : (view==="day") ? selDate : (mode!=="7" ? ymd(winStart) : ymd(weekStartOf(anchor)));
     try{ if(jumpDate.showPicker) jumpDate.showPicker(); else { jumpDate.focus(); jumpDate.click(); } }catch(e){ try{ jumpDate.focus(); jumpDate.click(); }catch(_){} }
@@ -2106,15 +2174,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     if(t.done) delete t.reopen; else if(t.date<ymd(new Date()) && isPinTodo(t)) t.reopen=true;   // 지난 시험 · 마감을 다시 풀면 자동 완료 안 함
     item.classList.toggle("done", t.done); chk.setAttribute("aria-pressed", t.done?"true":"false");
     saveTodos();
+    if(layout==="today") todayStats();   // %와 태그별 개수는 바로
     clearTimeout(tgridEl._t); tgridEl._t=setTimeout(settleTodos, TODO_SETTLE_MS);
   }
   // 다시 그리면서 항목이 옮겨 가는 모습을 보여 줌 (어디로 갔는지 눈으로 따라갈 수 있게)
   function settleTodos(){
     tgridEl._t=null;
-    var lists=[tgridEl, todoDayListEl], before=lists.map(function(el){
+    var lists=[tgridEl, todoDayListEl, todayEl], before=lists.map(function(el){
       var m={}; el.querySelectorAll(".titem").forEach(function(it){ m[it.getAttribute("data-id")]=it.getBoundingClientRect().top; }); return m;
     });
     if(layout==="todo") renderTodos();
+    if(layout==="today") renderToday();
     if(layout==="list" && listMode==="month") renderMonth();
     if(todoDaySheet.classList.contains("on")) renderTodoDay();
     if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -2169,6 +2239,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     order.forEach(function(t, i){ t.ord=i; });
     saveTodos();
     if(layout==="todo") renderTodos();
+    if(layout==="today") renderToday();
     if(layout==="list" && listMode==="month") renderMonth();
     if(todoDaySheet.classList.contains("on")) renderTodoDay();
   }
@@ -2209,6 +2280,76 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     var chk=chkFromEvent(ev), cell=ev.target.closest(".tcell");
     if(chk){ toggleTodo(chk.closest(".titem"), chk); return; }
     if(cell) openTodoDay(cell.getAttribute("data-date"));   // 칸 누르기 → 그 날 확대 보기 (추가는 거기서 +)
+  });
+
+  // ================= 오늘 (오늘 일정 + 할 일 한 화면) =================
+  // 일정: 세로 타임라인 (지난 건 흐리게, 다음 일정은 빨간 점 + "n분 후") / 할 일: 제목 줄 오른쪽에 오늘 할 일 전체 기준 완료 % + 얇은 막대, 그 아래 카테고리별
+  var todayEl=document.getElementById("today");
+  function relMin(m){ var h=Math.floor(m/60), r=m%60; return (h ? h+"시간"+(r ? " "+r+"분" : "") : r+"분")+" 후"; }
+  function renderToday(){
+    var now=new Date(), d=startOfDay(now), ds=ymd(d), nowM=now.getHours()*60+now.getMinutes();
+    loadHolidayCache(d.getFullYear());
+    var hol=holidays[ds];
+    document.getElementById("monthLabel").textContent="오늘";
+    document.getElementById("rangeLabel").textContent=(d.getMonth()+1)+"월 "+d.getDate()+"일 "+DOW[wd(d)]+"요일"+(hol ? " · "+hol : "");
+    backBtn.style.display="none";
+
+    var h='';
+
+    // 일정 (반복 + 특정 날짜, 숨긴 카테고리 제외) — 종일 먼저, 시간순
+    var evs=eventsForDate(d).slice().sort(evSortAD), nx=null;
+    for(var i=0;i<evs.length;i++){ if(!evs[i].allDay && evs[i].end>nowM){ nx=evs[i]; break; } }
+    h+='<div class="tdy-sec">일정<span class="tnum">'+evs.length+'</span></div>';
+    if(!evs.length) h+='<div class="tdy-empty">일정 없음</div>';
+    else {
+      h+='<div class="tdy-evs">';
+      evs.forEach(function(e){
+        var past=!e.allDay && e.end<=nowM, sub="";
+        if(e===nx) sub = (e.start<=nowM) ? "진행 중 · "+minToStr(e.end)+"까지" : relMin(e.start-nowM);
+        h+='<div class="tdy-ev'+(past?" past":"")+(e===nx?" next":"")+'" data-id="'+esc(e.id)+'">'+
+           '<div class="tdy-tm tnum">'+(e.allDay ? '<b>종일</b>'+(e.endDate ? '<i>'+evDayInfo(e, ds)+'</i>' : '') : '<b>'+minToStr(e.start)+'</b><i>'+minToStr(e.end)+'</i>')+'</div>'+
+           '<div class="tdy-rail"><span></span></div>'+
+           '<div class="tdy-body"><div class="tdy-tt">'+esc(evLabel(e))+'</div>'+(sub ? '<div class="tdy-sub tnum">'+sub+'</div>' : '')+'</div></div>';
+      });
+      h+='</div>';
+    }
+
+    // 할 일: 카테고리 순서대로 묶고, 없는 카테고리는 맨 끝 "기타"
+    var items=todos.filter(function(t){ return t.date===ds && todoVisible(t); }), groups=[], used={};
+    todoCats.forEach(function(c){ var g=items.filter(function(t){ return t.cat===c.id; }); if(g.length) groups.push({ name:c.name, color:c.color, items:g }); used[c.id]=1; });
+    var rest=items.filter(function(t){ return !t.cat || !used[t.cat]; });
+    if(rest.length) groups.push({ name:"기타", color:"var(--muted)", items:rest });
+    if(!items.length) h+='<div class="tdy-sec">할 일<span class="tnum">0</span></div><div class="tdy-empty">할 일 없음</div>';
+    else h+='<div class="tdy-sec has-bar">할 일<span class="tnum">'+items.length+'</span><b class="tdy-pct tnum"><span></span><small>%</small></b></div>'+
+            '<div class="tdy-bar"><i></i></div><div class="tdy-sum tnum"></div>';
+    groups.forEach(function(g){
+      h+='<div class="tdy-grp"><div class="tdy-gh"><i class="cdot" style="background:'+esc(g.color)+'"></i>'+esc(g.name)+'<span class="n tnum"></span></div>'+
+         '<div class="tdy-list">'+g.items.sort(todoOrder).map(todoItemHtml).join("")+'</div></div>';
+    });
+    todayEl.innerHTML=h;
+    todayStats();
+    refreshHolidays(d.getFullYear());   // 공휴일 이름 (2주 지난 캐시면 다시 받음)
+  }
+  // % · 막대 · 태그별 완료 수 (체크하면 다시 그리기 전에 바로 바뀜)
+  function todayStats(){
+    var ds=ymd(new Date()), n=0, dn=0;
+    todos.forEach(function(t){ if(t.date===ds && todoVisible(t)){ n++; if(t.done) dn++; } });
+    var p=n ? Math.round(dn*100/n) : 0, pct=todayEl.querySelector(".tdy-pct span"); if(!pct) return;
+    pct.textContent=p;
+    todayEl.querySelector(".tdy-bar i").style.width=p+"%";
+    var sum=todayEl.querySelector(".tdy-sum"), all=(dn===n);
+    sum.classList.toggle("done", all);
+    if(all) sum.textContent="오늘도 수고했어요";
+    else sum.innerHTML="<b>"+dn+"</b> / "+n+" 완료 · 남은 "+(n-dn);
+    todayEl.querySelectorAll(".tdy-grp").forEach(function(g){
+      g.querySelector(".n").textContent=g.querySelectorAll(".titem.done").length+"/"+g.querySelectorAll(".titem").length;
+    });
+  }
+  todayEl.addEventListener("click", function(ev){
+    var chk=chkFromEvent(ev), item=ev.target.closest(".titem"), row=ev.target.closest(".tdy-ev");
+    if(chk){ toggleTodo(chk.closest(".titem"), chk); return; }
+    if(item){ var t=todoById(item.getAttribute("data-id")); if(t) openTodo(t); return; }
+    if(row){ var id=row.getAttribute("data-id"); for(var i=0;i<events.length;i++){ if(events[i].id===id){ openPeek(events[i], ymd(new Date())); return; } } }
   });
 
   // 하루 확대 보기
