@@ -764,6 +764,37 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .todos.pc .mcal .mgrid .md{height:auto;font-size:13.5px}
   .todos.pc .mcal .mgrid .md span{min-width:27px;height:27px;border-radius:8px}
   .tdy-card .tdy-list .ttx{--tcard:var(--surface)}
+  /* 글자 크기: 폰 크기 그대로면 PC에서 오른쪽 목록 · 오늘 카드만 커 보임 → 한 단계 작게, 창 폭에 따라 조금씩 (1000px 13 → 1600px 15) */
+  .planner{--pf:clamp(13px,.35vw + 9.5px,15px);--pf-s:clamp(11px,.2vw + 9px,12.5px);--pf-h:clamp(15px,.4vw + 11px,18px)}
+  .planner.is-month .mv-ph h3{font-size:var(--pf-h)}
+  .planner.is-month .mv-ph .go{padding:6px 9px;font-size:12px}
+  .planner.is-month .mv-list .arow{min-height:40px;margin-bottom:6px;padding:4px 12px;gap:10px;border-radius:10px}
+  .planner.is-month .mv-list .arow .atm{width:40px}
+  .planner.is-month .mv-list .arow .atm b{font-size:calc(var(--pf) - 1px)}
+  .planner.is-month .mv-list .arow .atm b.ad{font-size:calc(var(--pf) - 2px)}
+  .planner.is-month .mv-list .arow .atm i{font-size:var(--pf-s)}
+  .planner.is-month .mv-list .arow .abar{height:26px}
+  .planner.is-month .mv-list .arow .at{font-size:var(--pf);font-weight:700}
+  .planner.is-month .mv-todos.tday-list .titem,.planner.is-month .mv-todos.tday-list .titem.pin{margin:0 0 6px;padding:8px 12px;gap:10px;border-radius:10px}
+  .planner.is-month .mv-todos.tday-list .ttx{font-size:var(--pf)}
+  .planner.is-month .mv-todos.tday-list .tchk{width:18px;height:18px}
+  .planner.is-month .mv-todos.tday-list .tdday{font-size:var(--pf-s)}
+  .planner.is-month .mv-sec{margin:12px 4px 4px;font-size:var(--pf-s)}
+  .planner.is-month .mv-empty{font-size:var(--pf)}
+  .planner.is-month .mv-add button{padding:9px;border-radius:12px;font-size:var(--pf)}
+  .planner.is-today .tdy-sec{font-size:var(--pf-h)}
+  .planner.is-today .tdy-sec>span{font-size:calc(var(--pf) - 1px)}
+  .planner.is-today .tdy-sec .tdy-pct{font-size:calc(var(--pf-h) + 6px)}
+  .planner.is-today .tdy-sec .tdy-pct small{font-size:13px}
+  .planner.is-today .tdy-tm b{font-size:calc(var(--pf) - 1px)}
+  .planner.is-today .tdy-tm i{font-size:var(--pf-s)}
+  .planner.is-today .tdy-tt{font-size:var(--pf);line-height:20px}
+  .planner.is-today .tdy-sub,.planner.is-today .tdy-sum,.planner.is-today .tdy-gh,.planner.is-today .tdy-gh .n{font-size:var(--pf-s)}
+  .planner.is-today .tdy-empty{font-size:var(--pf)}
+  .planner.is-today .tdy-list .titem,.planner.is-today .tdy-list .titem.pin,.planner.is-today .tdy-list .titem.pin.done{padding:8px 2px}
+  .planner.is-today .tdy-list .ttx{font-size:var(--pf)}
+  .planner.is-today .tdy-list .tchk{width:18px;height:18px}
+  .planner.is-today .tdy-list .tdday{font-size:var(--pf-s)}
 }
 
 /* ---------- 할 일: 주간 목록과 같은 2×4 배치, 하지만 "선으로 나뉜 판" 대신 "회색 바탕 위 카드" ---------- */
