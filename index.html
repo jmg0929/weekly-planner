@@ -685,6 +685,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .mgrid .md.sel{background:var(--surface-2)}
 .mgrid .md.sel.first{border-radius:7px 0 0 7px}
 .mgrid .md.sel.last{border-radius:0 7px 7px 0}
+.mgrid .md.sel.first.last{border-radius:7px}   /* 하루만 칠할 때(월 · 오늘 · 하루 보기) 왼쪽도 둥글게 (v75) */
 .mgrid .md.today span{background:var(--accent);color:var(--on-accent);font-weight:800}
 .planner.list .dayhead,.planner.list #scroll{display:none}   /* 주간 목록에서는 보기 버튼이 주 ⇄ 월 */
 /* ---------- 월 캘린더 (주간 목록 탭의 '월'): 칸에는 특정 날짜 일정 + 시험 · 마감, 아래에 고른 날 전체 ---------- */
@@ -905,19 +906,18 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .pside .mgrid .md span{min-width:24px;height:24px;border-radius:7px}
   .pside .mgrid .md:hover span{background:var(--surface-2)}
   .pside .mgrid .md.today:hover span{background:var(--accent)}
-  .ps-cat{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 4px;border-radius:8px;font-size:var(--pf);font-weight:600;text-align:left}
-  .ps-cat:hover{background:var(--surface-2)}
-  .ps-ck{flex:none;width:17px;height:17px;border-radius:5px;display:grid;place-items:center;background:var(--c)}
-  .ps-ck svg{width:11px;height:11px;stroke:#fff;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .ps-cat.off{color:var(--muted)}
-  .ps-cat.off .ps-ck{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line-strong)}
-  .ps-cat.off .ps-ck svg{display:none}
   .ps-bar{height:4px;margin:0 2px 8px;border-radius:2px;background:var(--surface-2);overflow:hidden}
   .ps-bar i{display:block;height:100%;border-radius:2px;background:var(--ink);transition:width .3s}
   .ps-todos .titem{padding:6px 4px;gap:9px;--tcard:var(--surface)}
   .ps-todos .titem.pin{padding:6px 8px;margin:0 0 3px}
   .ps-todos .ttx{font-size:var(--pf);font-weight:600}
   .ps-todos .tchk{width:17px;height:17px}
+  .ps-evs .arow{height:28px;margin:0;padding:0 4px;gap:8px;border-radius:8px;cursor:pointer}
+  .ps-evs .arow:hover{background:var(--surface-2)}
+  .ps-evs .arow .atm{min-width:34px;font-size:var(--pf-s)}
+  .ps-evs .arow .abar{height:15px}
+  .ps-evs .arow .at{font-size:var(--pf);font-weight:600}
+  .ps-evs .arow.past{opacity:.45}
   .ps-empty{padding:6px 4px 4px;font-size:var(--pf-s);font-weight:600;color:var(--muted)}
   .ps-links{margin-top:auto;display:flex;gap:6px;flex:none}
   .ps-links button{flex:1;height:var(--hb);border-radius:10px;font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--surface);border:1px solid var(--line)}
@@ -1009,8 +1009,8 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .tcell.sun .adow,.tcell.sun .anum,.tcell.holiday .adow,.tcell.holiday .anum{color:var(--sun-c)}
 .tcell.today .anum{background:var(--accent);color:var(--on-accent);border-radius:6px;padding:1px 5px}
 .tcell .tleft{margin-left:auto;font-size:11px;font-weight:800;color:var(--muted)}
-/* 미니 달력: 남은 할 일이 있는 날에 점 */
-.mgrid .md.has::after{content:"";position:absolute;bottom:0;left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--ink-2)}
+/* 미니 달력: 남은 할 일이 있는 날에 점 — 칸이 크면 숫자와 칸 끝 사이에(회색 줄 끝에 붙지 않게, v75) */
+.mgrid .md.has::after{content:"";position:absolute;bottom:max(2px, calc(50% - 1.1em));left:50%;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--ink-2)}
 /* 한 날짜엔 표시 하나: 오늘 · 달력 표시 네모가 있으면 점은 숨김 (네모 위에 점이 겹치지 않게) */
 .mgrid .md.today.has::after,.mgrid .md.pin.has::after{display:none}
 /* 달력 표시 카테고리(시험 · 마감 등)의 할 일이 있는 날: 카테고리 색 동그라미 */
@@ -3176,13 +3176,15 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     else cm=calMonth || monthOf(addDays(weekStartOf(anchor),3));
     if(sideCM) cm=sideCM;
     psideEl._cm=cm;
-    var ch="";
-    categories.forEach(function(c){ var off=!!hidden[c.id];
-      ch+='<button class="ps-cat'+(off?" off":"")+'" data-cat="'+esc(c.id)+'" aria-pressed="'+(off?"false":"true")+'" aria-label="'+esc(c.name)+' 표시" style="--c:'+c.color+'"><span class="ps-ck">'+CHECK_SVG+'</span><span>'+esc(c.name)+'</span></button>'; });
     var tl=todos.filter(function(x){ return x.date===t; }).sort(todoOrder), dn=tl.filter(function(x){ return x.done; }).length;
+    // 오늘 일정 (v75, 카테고리 상자 자리): 시간 → 색 띠 → 제목, 지난 일정은 흐리게, 누르면 미리보기
+    var nowD=new Date(), nowMin=nowD.getHours()*60+nowD.getMinutes();
+    var te=eventsForDate(new Date()).slice().sort(evSortAD);
+    var eh=te.map(function(e){ var past=!e.allDay && e.end<=nowMin;
+      return '<div class="arow'+(past?" past":"")+'" data-id="'+esc(e.id)+'" style="--evt:'+evColor(e)+'"><span class="atm tnum">'+(e.allDay ? (evDayInfo(e, t)||"종일") : minToStr(e.start))+'</span><span class="abar"></span><span class="at">'+esc(evLabel(e))+'</span></div>'; }).join("");
     psideEl.innerHTML='<div class="ps-brand">주간 플래너</div>'+
       '<div class="ps-card">'+miniCal("ps-mc", weekStartOf(anchor), cm, null, range)+'</div>'+
-      '<div class="ps-card"><div class="ps-h"><b>카테고리</b><button data-ps="cats">편집</button></div>'+ch+'</div>'+
+      '<div class="ps-card"><div class="ps-h"><b>오늘 일정</b><span class="tnum">'+(te.length||"")+'</span></div>'+(te.length ? '<div class="ps-evs">'+eh+'</div>' : '<div class="ps-empty">없음</div>')+'</div>'+
       '<div class="ps-card"><div class="ps-h"><b>오늘 할 일</b><span class="tnum">'+(tl.length ? dn+" / "+tl.length : "")+'</span></div>'+
         (tl.length ? '<div class="ps-bar"><i style="width:'+Math.round(dn/tl.length*100)+'%"></i></div><div class="ps-todos">'+tl.map(function(x){ return todoItemHtml(x); }).join("")+'</div>' : '<div class="ps-empty">없음</div>')+'</div>'+
       '<div class="ps-links"><button data-ps="noti">알림</button><button data-ps="sync">동기화</button><button data-ps="backup">백업</button></div>';
@@ -3198,11 +3200,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   }
   psideEl.addEventListener("click", function(ev){
     var b=ev.target.closest("[data-ps]");
-    if(b){ var k=b.getAttribute("data-ps"); if(k==="cats") openCatManage(false); else if(k==="noti") openNoti(); else if(k==="sync") openAccount(); else if(k==="backup") openBackup(); return; }
-    var cat=ev.target.closest(".ps-cat");
-    if(cat){ var id=cat.getAttribute("data-cat"); if(hidden[id]) delete hidden[id]; else hidden[id]=true; saveHidden(); render(); return; }
+    if(b){ var k=b.getAttribute("data-ps"); if(k==="noti") openNoti(); else if(k==="sync") openAccount(); else if(k==="backup") openBackup(); return; }
     var it=ev.target.closest(".titem");
     if(it){ var ck=it.querySelector(".tchk"); if(ck) toggleTodo(it, ck); return; }
+    var ar=ev.target.closest(".arow");
+    if(ar){ var aid=ar.getAttribute("data-id"); for(var ai=0;ai<events.length;ai++){ if(events[ai].id===aid){ openPeek(events[ai], ymd(new Date())); return; } } return; }
     if(ev.target.closest("[data-bigcal]")){   // 달력 제목 → 그 달 월 캘린더
       var cm=psideEl._cm, td=new Date(); sideCM=null;
       listMode="month"; try{ localStorage.setItem("weekly-planner-listmode","month"); }catch(e){}
