@@ -7,9 +7,9 @@
 |---|---|
 | 서비스 주소 | https://jmg0929.github.io/weekly-planner/ |
 | 저장소 | `jmg0929/weekly-planner` (GitHub, Public) |
-| 개발 기간 | 2026-08-31 ~ 2026-12-05 (커밋 77개, 서비스워커 캐시 `planner-v1` → `planner-v70`) |
+| 개발 기간 | 2026-08-31 ~ 2026-12-06 (커밋 78개, 서비스워커 캐시 `planner-v1` → `planner-v71`) |
 | 개발 형태 | 1인 개발 (기획·디자인·구현·테스트·배포), 실사용자 = 본인 |
-| 규모 | `index.html` 약 4,000줄 (HTML·CSS·JS 한 파일), `sw.js` 77줄, `supabase/schema.sql` 94줄 |
+| 규모 | `index.html` 약 4,100줄 (HTML·CSS·JS 한 파일), `sw.js` 77줄, `supabase/schema.sql` 94줄 |
 
 ---
 
@@ -168,6 +168,7 @@ timeline
              : 컴퓨터 화면 — 월 좌우 · 오늘 카드 · 할 일 4×2 (v67)
              : 컴퓨터 글자 크기 — 창 폭에 맞춰 (v68 · v69)
              : 컴퓨터 크기 두 단계 · 시간표 화면 맞춤 (v70)
+             : 화면 통일(일정 줄 · 바탕색) · 컴퓨터 시간 글자 입력 (v71)
 ```
 
 ## 7. 배운 점
