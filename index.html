@@ -403,6 +403,24 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .cdots{display:flex;gap:3px;position:absolute;left:6px;bottom:4px;z-index:2;pointer-events:none}
 .evt.cluster.short .cdots{display:none}
 .cdots i{width:6px;height:6px;border-radius:50%;flex:none}
+/* 마우스(PC): 묶음 카드에 올리면 양옆 ‹ › — 마우스로는 옆으로 밀 수 없어서. 점도 눌러서 넘김 (v74) */
+.cnav{display:none}
+@media (hover:hover) and (pointer:fine){
+  .cnav{position:absolute;bottom:3px;z-index:3;width:22px;height:22px;border-radius:50%;place-items:center;padding:0;
+    background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.18),0 0 0 1px var(--line)}
+  .cnav svg{width:13px;height:13px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .cnav.cprev{left:calc(50% - 25px)} .cnav.cnext{left:calc(50% + 3px)}   /* 아래 가운데 한 쌍 — 일정 글자를 덜 가리게 */
+  .evt.cluster:hover .cnav{display:grid}
+  .evt.cluster.at-first .cprev,.evt.cluster.at-last .cnext{visibility:hidden}
+  .cnav:hover{background:var(--surface)}
+  .cnav:active{transform:scale(.9)}
+  .evt.cluster.short .cnav{width:16px;height:16px;bottom:auto;top:50%;margin-top:-8px}
+  .evt.cluster.short .cnav.cprev{left:auto;right:40px} .evt.cluster.short .cnav.cnext{left:auto;right:22px}
+  .evt.cluster.short .cnav svg{width:10px;height:10px}
+  .evt.cluster{-webkit-user-select:none;user-select:none}   /* ‹ › 빠르게 눌러도 글자가 선택되지 않게 */
+  .cdots{pointer-events:auto}
+  .cdots i{cursor:pointer;box-shadow:0 0 0 3px transparent}
+}
 .cbadge{
   position:absolute;top:4px;right:4px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;
   background:var(--ink);color:var(--surface);font-size:9.5px;font-weight:800;display:grid;place-items:center;line-height:1;z-index:2;
@@ -2140,12 +2158,19 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       return h+'</div>';
     }).join('');
     var dots=cl.length<=8 ? cl.map(function(e){ return '<i style="background:'+evColor(e)+'"></i>'; }).join('') : '';
-    el.innerHTML='<span class="cbadge" role="button" aria-label="겹친 일정 '+cl.length+'개 목록">'+cl.length+'</span><div class="cpages">'+pages+'</div>'+(dots?'<div class="cdots">'+dots+'</div>':'');
+    el.innerHTML='<span class="cbadge" role="button" aria-label="겹친 일정 '+cl.length+'개 목록">'+cl.length+'</span><div class="cpages">'+pages+'</div>'+(dots?'<div class="cdots">'+dots+'</div>':'')
+      +'<button class="cnav cprev" type="button" aria-label="이전 일정" title="이전 일정"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>'
+      +'<button class="cnav cnext" type="button" aria-label="다음 일정" title="다음 일정"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>';
     var box=el.querySelector(".cpages"), dotEls=el.querySelectorAll(".cdots i");
     function show(n){
       cur=n; clPage[key]=n;
       el.style.setProperty("--evt", evColor(cl[n]));
       for(var k=0;k<dotEls.length;k++) dotEls[k].classList.toggle("on", k===n);
+      el.classList.toggle("at-first", n===0); el.classList.toggle("at-last", n===cl.length-1);
+    }
+    function go(n){   // PC: ‹ › · 점으로 넘기기
+      n=Math.max(0, Math.min(cl.length-1, n)); if(n===cur) return;
+      show(n); box.scrollTo({left:n*pitch(), behavior:"smooth"});
     }
     show(cur);
     function pitch(){ return box.clientWidth+8; }   // 쪽 사이 8px (소수점 너비에서 다음 쪽 1px이 비치지 않게)
@@ -2157,6 +2182,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     el._init=function(){ if(cur) box.scrollLeft=cur*pitch(); };   // 화면에 붙은 뒤에야 위치를 정할 수 있음
     el.addEventListener("click", function(ev){
       ev.stopPropagation();
+      var nb=ev.target.closest(".cnav");
+      if(nb){ go(cur+(nb.classList.contains("cnext")?1:-1)); return; }
+      if(ev.target.closest(".cdots i")){ go(Array.prototype.indexOf.call(dotEls, ev.target.closest(".cdots i"))); return; }
       if(ev.target.closest(".cbadge")) openClusterList(cl, ds);
       else openPeek(cl[cur], ds);
     });
@@ -3129,9 +3157,14 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     setLayout(v);
   });
   function syncThemeColor(){   // 아이폰 위 상태바 색 = 지금 화면 맨 위 색 (폰 오늘 · 할 일은 연한 판 색)
+    var c=getComputedStyle(plannerEl).backgroundColor;
+    // iOS 26은 화면 맨 위에 문서 바탕색을 섞은 흐림 띠를 깖 → 문서 바탕도 지금 화면 색으로 (흰 안개처럼 보이지 않게, v74)
+    document.documentElement.style.backgroundColor=c; document.body.style.backgroundColor=c;
     var m=document.querySelector('meta[name="theme-color"][media*="light"]'); if(!m) return;
-    m.setAttribute("content", getComputedStyle(plannerEl).backgroundColor);
+    m.setAttribute("content", c);
   }
+  // 폰 다크 모드가 앱을 켜 둔 채 바뀌어도 문서 바탕 · 상태바 색을 따라가게 (v74)
+  if(window.matchMedia){ var dMq=matchMedia("(prefers-color-scheme: dark)"), onDMq=function(){ syncThemeColor(); }; if(dMq.addEventListener) dMq.addEventListener("change", onDMq); else if(dMq.addListener) dMq.addListener(onDMq); }
   function monthOf(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
   function renderSide(){   // render()가 처음 불릴 때 아래 변수들이 아직 안 정해졌을 수 있어 요소를 직접 찾음
     var psideEl=document.getElementById("pside");
@@ -4289,7 +4322,20 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 // PWA: register service worker for offline use
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("sw.js").catch(function(){});
+    navigator.serviceWorker.register("sw.js").then(function(reg){
+      // 아이폰 홈 화면 앱은 다시 열어도 멈춰 있던 화면을 이어 보여줄 때가 많아 새 버전 확인이 안 일어남 → 앱이 앞으로 올 때마다 확인 (v74)
+      document.addEventListener("visibilitychange", function(){ if(!document.hidden) reg.update().catch(function(){}); });
+    }).catch(function(){});
+  });
+  // 새 버전이 자리 잡으면 한 번 새로고침해서 바로 보이게. 입력 · 시트가 열려 있으면 앱을 내릴 때까지 미룸 (v74)
+  var swHadCtl=!!navigator.serviceWorker.controller, swDone=false;
+  function swReload(){ if(swDone) return; swDone=true; location.reload(); }
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(!swHadCtl) return;   // 처음 설치 땐 그대로
+    var a=document.activeElement, typing=a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    var sc=document.getElementById("scrim");
+    if(!typing && !(sc && sc.classList.contains("on"))) swReload();
+    else document.addEventListener("visibilitychange", function(){ if(document.hidden) swReload(); });
   });
 }
 </script>

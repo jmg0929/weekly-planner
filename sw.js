@@ -1,6 +1,6 @@
 // 주간 플래너 서비스워커 — 오프라인 지원
 // 앱을 바꿀 때는 아래 버전 숫자를 올리면 캐시가 갱신됩니다.
-const CACHE = "planner-v73";
+const CACHE = "planner-v74";
 const ASSETS = [
   "./",
   "./index.html",
@@ -14,7 +14,8 @@ const ASSETS = [
 
 // 설치: 앱 기본 파일을 캐시에 저장
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  // cache: "reload" = 브라우저 HTTP 캐시(최대 10분)의 옛 파일을 새 캐시에 담지 않게 (v74)
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" })))));
   self.skipWaiting();
 });
 
