@@ -37,6 +37,7 @@ jobs:
         run: |
           mkdir _src
           cp index.html sw.js manifest.webmanifest ./*.png _src/
+          cp -r fonts _src/                     # 글꼴 (v73, OFL 라이선스 파일 포함) — 없으면 서비스워커 설치 실패
           cp -r updates docs _src/              # 업데이트 내역 · 포트폴리오 문서 (지금과 같은 주소 유지)
           echo "공개 파일:"; (cd _src && find . -type f | sort)
       - name: 비공개 파일이 섞이지 않았는지 확인
@@ -44,7 +45,7 @@ jobs:
           if find _src \( -name '*.ps1' -o -name '*.bat' -o -name '*.sql' -o -name '*.toml' -o -path '*/tests/*' -o -path '*/scripts/*' -o -name '.*' \) | grep .; then
             echo "::error::공개하면 안 되는 파일이 있어요"; exit 1
           fi
-          node scripts/secret-guard.js $(find _src -type f -not -name '*.png')
+          node scripts/secret-guard.js $(find _src -type f -not -name '*.png' -not -name '*.woff2')
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Jekyll 빌드 (예전과 같은 방식으로 문서 .md → 페이지)
         uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
@@ -92,6 +93,7 @@ jobs:
           [ "$got" = "$want" ] || { echo "::error::사이트 버전 $got (기대 $want)"; exit 1; }
           echo "사이트 버전 $got 확인"
           [ "$(curl -fsS "$SITE/index.html?nc=$GITHUB_RUN_ID" | sha256sum)" = "$(sha256sum < index.html)" ] || { echo "::error::index.html 내용이 저장소와 달라요"; exit 1; }
+          curl -fsS -o /dev/null "$SITE/fonts/PretendardVariable.woff2?nc=$GITHUB_RUN_ID" || { echo "::error::글꼴 파일이 공개되지 않았어요 (서비스워커 설치 실패)"; exit 1; }
           for p in deploy.ps1 supabase/schema.sql supabase/functions/daily-push/index.ts tests/sw-cache-policy.test.js scripts/secret-guard.js; do
             # 5xx · 연결 실패(000)는 Pages 쪽 일시 오류 → 5초 간격 5번까지 다시 물어봄 (공개 여부를 모르는 상태)
             for i in 1 2 3 4 5; do

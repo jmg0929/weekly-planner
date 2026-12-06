@@ -7,9 +7,9 @@
 |---|---|
 | 서비스 주소 | https://jmg0929.github.io/weekly-planner/ |
 | 저장소 | `jmg0929/weekly-planner` (GitHub, Public) |
-| 개발 기간 | 2026-08-31 ~ 2026-12-06 (커밋 79개, 서비스워커 캐시 `planner-v1` → `planner-v72`) |
+| 개발 기간 | 2026-08-31 ~ 2026-12-06 (커밋 80개, 서비스워커 캐시 `planner-v1` → `planner-v73`) |
 | 개발 형태 | 1인 개발 (기획·디자인·구현·테스트·배포), 실사용자 = 본인 |
-| 규모 | `index.html` 약 4,270줄 (HTML·CSS·JS 한 파일), `sw.js` 77줄, `supabase/schema.sql` 94줄 |
+| 규모 | `index.html` 약 4,300줄 (HTML·CSS·JS 한 파일), `sw.js` 77줄, `supabase/schema.sql` 94줄 |
 
 ---
 
@@ -75,7 +75,7 @@
 | 서버 | Supabase (Postgres + Auth + PostgREST) | 무료 등급, RLS로 "본인 데이터만" 서버에서 강제, 별도 백엔드 코드 불필요 |
 | 호스팅 | GitHub Pages | 정적 파일 무료 호스팅, HTTPS 기본 |
 | 외부 API | Nager.Date (한국 공휴일) | API 키 불필요, CORS 허용 → 키 노출 문제 없음 |
-| 글꼴 | Pretendard Variable (jsDelivr, dynamic subset) | 한글 가독성, 필요한 글자만 내려받음 |
+| 글꼴 | Pretendard Variable (`fonts/`에 직접 넣음, v73) | 한글 가독성, 외부 요청 없이 오프라인에서도 같은 글꼴 (v72까지 jsDelivr) |
 | 배포 | `deploy.bat` → `deploy.ps1` | 캐시 버전 자동 +1 → 커밋 → 푸시를 한 번에 |
 
 ## 4. 아키텍처 개요
@@ -88,7 +88,7 @@ flowchart LR
     SW["sw.js<br/>Service Worker"]
     CS[("Cache Storage<br/>planner-vN")]
     UI <--> LS
-    UI -. "GET (같은 출처, jsDelivr)" .-> SW
+    UI -. "GET (같은 출처)" .-> SW
     SW <--> CS
   end
   GH["GitHub Pages<br/>정적 파일"]
@@ -96,9 +96,7 @@ flowchart LR
   SBR["Supabase REST<br/>/rest/v1 (RLS)"]
   PG[("Postgres<br/>events · categories · prefs")]
   NG["Nager.Date API<br/>공휴일"]
-  CDN["jsDelivr<br/>Pretendard"]
   SW -- "캐시 없을 때" --> GH
-  SW --> CDN
   UI -- "HTTPS (캐시 안 함)" --> SBA
   UI -- "HTTPS (캐시 안 함)" --> SBR
   SBR --> PG
@@ -170,6 +168,7 @@ timeline
              : 컴퓨터 크기 두 단계 · 시간표 화면 맞춤 (v70)
              : 화면 통일(일정 줄 · 바탕색) · 컴퓨터 시간 글자 입력 (v71)
              : 컴퓨터 화면 틀 — 사이드바 · 위 보기 전환 · 휠로 달 넘기기 (v72)
+             : 흰 바탕 · 위 버튼 캡슐 · 제목 글꼴 (v73)
 ```
 
 ## 7. 배운 점

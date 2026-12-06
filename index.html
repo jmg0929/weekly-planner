@@ -4,20 +4,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="플래너">
-<meta name="theme-color" content="#F7F7F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0B0B0B" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-32.png">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 
 <style>
 :root{
-  --bg:#F7F7F8;
+  --bg:#FFFFFF;
   --surface:#FFFFFF;
   --surface-2:#F3F3F3;
-  --tpage:#F7F7F8;      /* 오늘 · 할 일 바탕: 다른 화면과 같은 아주 연한 회색 위에 흰 카드 */
+  --tpage:#F7F7F8;      /* 폰 오늘 · 할 일 판: 흰 바탕(--bg) 아래 아주 연한 회색 판 위에 흰 카드 */
   --tcard:#FFFFFF;
   --ink:#111111;
   --ink-2:#555555;
@@ -89,6 +87,8 @@
   --shadow-sm:0 1px 2px rgba(0,0,0,.3);
 }
 
+/* 글꼴 (v73): Pretendard 가변 글꼴을 앱 안에 넣어 씀 (OFL, fonts/LICENSE-Pretendard.txt) — 이전엔 jsDelivr CDN에서 받음. 외부 요청 없이 · 오프라인에서도 같은 글꼴 */
+@font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url(fonts/PretendardVariable.woff2) format('woff2-variations'),url(fonts/PretendardVariable.woff2) format('woff2')}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{
@@ -251,6 +251,20 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .daycol.peekcol .evt{pointer-events:none}
 .add-btn{background:var(--accent);color:var(--on-accent);border-color:transparent}
 .add-btn svg{stroke:var(--surface)}
+/* ---------- 위 버튼 · 제목 (v73, 폰): 아래 탭 바와 같은 말투 — 보기·오늘·메뉴는 캡슐 하나, + 는 검은 동그라미 ---------- */
+@media not all and (min-width:1000px) and (hover:hover) and (pointer:fine){
+  .hcap{display:flex;align-items:center;gap:0;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .hcap .navgrp{gap:0}
+  .hcap .mode-btn,.hcap .today-btn,.hcap .nav-btn,.hcap .iconbtn{height:34px;border:none;background:transparent;border-radius:999px}
+  .hcap .mode-btn,.hcap .today-btn{min-width:0;padding:0 11px;font-size:14px;font-weight:700}
+  .hcap .nav-btn{width:30px}
+  .hcap .iconbtn{width:36px}
+  .hcap .iconbtn svg{width:19px;height:19px}
+  .add-btn{width:40px;height:40px;border-radius:50%}
+  .add-btn svg{width:20px;height:20px;stroke-width:2.2}
+  .title .month{font-family:var(--title-font,inherit);font-size:27px;font-weight:700;letter-spacing:-.045em;line-height:1.05}
+  .tcaret{font-size:11px;color:var(--muted);opacity:.7;margin-top:4px}
+}
 
 /* ---------- Day header ---------- */
 .dayhead{
@@ -838,12 +852,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   body{--sidew:248px}
   .planner{max-width:none;margin:0 0 0 var(--sidew)}
   .dock,#menuBtn,.planner.list #modeBtn{display:none}
+  body .planner.todo,body .planner.is-today{background:var(--bg)}   /* PC는 흰 바탕 그대로 */
   body .snack{bottom:24px;margin-left:calc(var(--sidew) / 2)}   /* 탭 바가 없으니 아래로, 사이드바 뺀 본문 가운데 */
   .agenda{padding-bottom:16px}
   .topbar{padding:14px 16px 10px 8px}
   .topbar-row{position:relative;justify-content:flex-start;gap:6px;min-height:var(--hb)}
   .topbar-row::before{content:"";order:5;flex:1}
-  .ctrls,.navgrp{display:contents}
+  .ctrls,.navgrp,.hcap{display:contents}
   #addBtn{order:1}
   #todayBtn{order:2}
   #prevBtn{order:3}
@@ -859,7 +874,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .pside{display:flex;flex-direction:column;gap:10px;position:fixed;left:0;top:0;bottom:0;z-index:15;width:var(--sidew);padding:14px 4px 16px 16px;overflow-y:auto;scrollbar-width:none}
   .pside::-webkit-scrollbar{display:none}
   .ps-brand{flex:none;height:var(--hb);display:flex;align-items:center;padding:0 6px;font-size:calc(var(--pf) + 3px);font-weight:800;letter-spacing:-.03em}
-  .ps-card{flex:none;padding:12px;border-radius:16px;background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.05)}
+  .ps-card{flex:none;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}   /* 흰 바탕 위 상자: 그림자 대신 얇은 테두리 */
   .ps-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 6px;font-size:calc(var(--pf) - .5px)}
   .ps-h b{font-weight:800}
   .ps-h span,.ps-h button{font-size:var(--pf-s);font-weight:700;color:var(--muted)}
@@ -917,9 +932,11 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .planner.is-today .title{cursor:default}
 .planner.is-today .title .range{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .tdy-page{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-  background:var(--tpage);border-top:1px solid var(--line);padding:5px 5px calc(96px + var(--sab))}
+  background:var(--tpage);padding:5px 5px calc(96px + var(--sab))}
 .tdy-card{margin-bottom:5px;padding:18px 16px 6px;border-radius:10px;background:var(--tcard);box-shadow:0 1px 2px rgba(0,0,0,.05)}   /* 폰: 할 일 화면 칸과 같은 카드 (PC는 아래 미디어 쿼리) */
 .tdy-page::-webkit-scrollbar{display:none}
+/* 폰 오늘 · 할 일: 제목 줄도 아래 판과 같은 색 — 흰 제목 줄 + 선 + 회색 판으로 나뉘어 보이지 않게 (iOS 설정 · 토스처럼 한 장의 판 위에 흰 카드) */
+.planner.todo,.planner.is-today{background:var(--tpage)}
 /* 섹션 제목: 일정 · 할 일 (할 일 제목 줄 오른쪽 = 오늘 할 일 전체 완료 %) */
 /* 섹션 제목 (오늘 · 월 오른쪽 공통): "일정 N" — 개수는 같은 크기 회색 */
 .tdy-sec,.mv-sec{display:flex;align-items:baseline;gap:6px;margin:0 2px 12px;font-size:17px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
@@ -962,7 +979,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .tdy-list .tdday{font-size:12px}
 .planner.todo .title .range{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
 .todos{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;
-  background:var(--tpage);border-top:1px solid var(--line);padding:5px 5px calc(78px + var(--sab))}
+  background:var(--tpage);padding:5px 5px calc(78px + var(--sab))}
 .todos::-webkit-scrollbar{display:none}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .tcell{min-height:var(--cellH,150px);min-width:0;padding:9px 9px 8px;border-radius:10px;background:var(--tcard);
@@ -1140,15 +1157,17 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
       </div>
       <input type="date" id="jumpDate" aria-label="날짜로 이동" style="position:absolute;left:14px;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0">
       <div class="ctrls">
+        <div class="hcap">
         <button class="mode-btn" id="modeBtn" aria-label="보기 모드 바꾸기">4일</button>
         <div class="navgrp">
           <button class="nav-btn" id="prevBtn" aria-label="이전" title="이전 (←)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
           <button class="today-btn" id="todayBtn">오늘</button>
           <button class="nav-btn" id="nextBtn" aria-label="다음" title="다음 (→)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
+        <button class="iconbtn" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+        </div>
         <button class="iconbtn add-btn" id="addBtn" aria-label="일정 추가" title="추가 (N)"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
         <div class="pseg" id="pseg" role="group" aria-label="보기 전환"><button data-v="today">오늘</button><button data-v="grid">시간표</button><button data-v="week">주</button><button data-v="month">월</button><button data-v="todo">할 일</button></div>
-        <button class="iconbtn" id="menuBtn" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       </div>
     </div>
   </div>
@@ -1975,6 +1994,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     var segV = layout==="list" ? (listMode==="month" ? "month" : "week") : layout;
     document.getElementById("pseg").querySelectorAll("button").forEach(function(b){ var on=b.getAttribute("data-v")===segV; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on?"true":"false"); });
     renderSide();
+    syncThemeColor();
     document.getElementById("addBtn").setAttribute("aria-label", (layout==="todo"||layout==="today") ? "할 일 추가" : "일정 추가");
     if(layout==="todo"){ renderTodos(); return; }
     if(layout==="today"){ renderToday(); return; }
@@ -3108,6 +3128,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
     }
     setLayout(v);
   });
+  function syncThemeColor(){   // 아이폰 위 상태바 색 = 지금 화면 맨 위 색 (폰 오늘 · 할 일은 연한 판 색)
+    var m=document.querySelector('meta[name="theme-color"][media*="light"]'); if(!m) return;
+    m.setAttribute("content", getComputedStyle(plannerEl).backgroundColor);
+  }
   function monthOf(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
   function renderSide(){   // render()가 처음 불릴 때 아래 변수들이 아직 안 정해졌을 수 있어 요소를 직접 찾음
     var psideEl=document.getElementById("pside");

@@ -210,7 +210,7 @@ Semgrep은 `.html` 안의 `<script>`를 읽지 못함 → `scripts/extract-inlin
 | 판정 | 경고 | 근거 · 연결 |
 |---|---|---|
 | **고칠 일 (WARN)** | CSP 헤더 없음 (10038) | GitHub Pages는 응답 헤더 설정 불가 → `<meta>` CSP로 보완 (R3, 백로그 높음) |
-| | 외부 CSS SRI 없음 (90003) | jsDelivr 글꼴 CSS에 `integrity` 추가 (R9) |
+| | 외부 CSS SRI 없음 (90003) | ~~jsDelivr 글꼴 CSS에 `integrity` 추가~~ → v73에서 글꼴 자체 호스팅으로 외부 CSS 자체를 없앰 (R9 해소) |
 | | 클릭재킹 방지 헤더 없음 (10020) | `frame-ancestors`는 `<meta>`로 불가 → 커스텀 도메인 · 프록시 필요 (새 수용 위험 R11 후보) |
 | **수용 (INFO)** | Permissions-Policy · X-Content-Type-Options · COOP/COEP · `Access-Control-Allow-Origin: *` | 모두 **헤더 설정이 불가한 플랫폼 한계**. 앱이 해당 기능(권한 API · 교차 출처 격리)을 쓰지 않거나, 공개 정적 파일이라 영향 낮음 |
 | | Base64 문자열 · 주석의 의심 단어 | 공개값(publishable 키 · 아이콘) · 한국어 개발 주석 — 비밀이 아님은 1단계 gitleaks로 확인 |
@@ -237,9 +237,9 @@ Semgrep은 `.html` 안의 `<script>`를 읽지 못함 → `scripts/extract-inlin
 | job | 하는 일 | 실패하면 |
 |---|---|---|
 | 1. 검사 | `ci.yml` 재사용 — 문법 · 테스트 / gitleaks / Semgrep | 승인 요청 없이 멈춤, 사이트는 이전 버전 그대로 |
-| 2. 빌드 (공개 파일만) | 허용 목록을 `_src`로 복사 → 금지 파일(`*.ps1` `*.bat` `*.sql` `*.toml` · `tests/` · `scripts/` · 숨김 파일)이 섞이면 실패 → 공개될 파일에 `secret-guard` 한 번 더 → Jekyll(`docs/*.md` → 페이지, 기존 주소 유지) → Pages artifact | 멈춤 |
+| 2. 빌드 (공개 파일만) | 허용 목록(앱 파일 · 아이콘 · `fonts/`(v73) · `updates/` · `docs/`)을 `_src`로 복사 → 금지 파일(`*.ps1` `*.bat` `*.sql` `*.toml` · `tests/` · `scripts/` · 숨김 파일)이 섞이면 실패 → 공개될 파일에 `secret-guard` 한 번 더 → Jekyll(`docs/*.md` → 페이지, 기존 주소 유지) → Pages artifact | 멈춤 |
 | 3. 승인 후 배포 | `github-pages` 환경에서 대기 → 승인 → `deploy-pages`. 배포 권한(`pages: write` · `id-token: write`)은 **이 job에만** | — |
-| 4. 실제 사이트 확인 | `sw.js`의 `planner-vN`이 저장소와 같아질 때까지 확인(최대 5분) · `index.html` SHA-256 비교 · 비공개 파일 4개가 404인지 | 빨간 X (이미 배포됨 → 알림 역할) |
+| 4. 실제 사이트 확인 | `sw.js`의 `planner-vN`이 저장소와 같아질 때까지 확인(최대 5분) · `index.html` SHA-256 비교 · 글꼴 파일 200(v73) · 비공개 파일 4개가 404인지 | 빨간 X (이미 배포됨 → 알림 역할) |
 
 ### 11.3 설계 판단
 

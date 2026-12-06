@@ -203,7 +203,7 @@
 | # | 대상 | 메서드 · URL | 시점 | 실패 처리 |
 |---|---|---|---|---|
 | X1 | Nager.Date 공휴일 | `GET https://date.nager.at/api/v3/PublicHolidays/{year}/KR` | 화면에 보이는 연도의 캐시가 없거나 14일 경과 | 무시하고 캐시 사용, 같은 연도 중복 요청 방지(`pendingYears`) |
-| X2 | Pretendard 글꼴 | `GET https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css` (+ 글꼴 파일) | 페이지 로드 | 시스템 글꼴로 대체 (`-apple-system`, `Apple SD Gothic Neo` 등), SW가 캐시 |
+| X2 | ~~Pretendard 글꼴~~ (v73에서 제거 — 글꼴을 `fonts/`에 넣어 같은 출처로) | `GET https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css` (+ 글꼴 파일) | 페이지 로드 | 시스템 글꼴로 대체 (`-apple-system`, `Apple SD Gothic Neo` 등), SW가 캐시 |
 
 | 응답 처리 (X1) | 내용 |
 |---|---|
