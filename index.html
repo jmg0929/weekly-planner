@@ -682,10 +682,13 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .mgrid .md.sat{color:var(--sat-c)}
 .mgrid .md.sun,.mgrid .md.holiday{color:var(--sun-c)}
 .mgrid .md.other{opacity:.35}
-.mgrid .md.sel{background:var(--surface-2)}
-.mgrid .md.sel.first{border-radius:7px 0 0 7px}
-.mgrid .md.sel.last{border-radius:0 7px 7px 0}
-.mgrid .md.sel.first.last{border-radius:7px}   /* 하루만 칠할 때(월 · 오늘 · 하루 보기) 왼쪽도 둥글게 (v75) */
+/* 고른 주 · 날 띠: 칸 전체가 아니라 숫자 높이만큼만 칠함 → 달력이 커져도 띠는 얇게, 양 끝은 첫날 · 끝날 숫자에 붙음 (v76)
+   --dz = 숫자 네모 크기 (사이드바 · PC 할 일 · 큰 달력에서 다시 정함) */
+.mgrid .md{--dz:19px}
+.mgrid .md.sel::before{content:"";position:absolute;z-index:-1;top:50%;height:calc(var(--dz) + 8px);margin-top:calc(var(--dz) / -2 - 4px);left:0;right:0;background:var(--surface-2)}
+.mgrid .md.sel.first::before{left:calc(50% - var(--dz) / 2 - 5px);border-radius:9px 0 0 9px}
+.mgrid .md.sel.last::before{right:calc(50% - var(--dz) / 2 - 5px);border-radius:0 9px 9px 0}
+.mgrid .md.sel.first.last::before{border-radius:9px}   /* 하루만 칠할 때(월 · 오늘 · 하루 보기) 양쪽 둥글게 (v75 B-42) */
 .mgrid .md.today span{background:var(--accent);color:var(--on-accent);font-weight:800}
 .planner.list .dayhead,.planner.list #scroll{display:none}   /* 주간 목록에서는 보기 버튼이 주 ⇄ 월 */
 /* ---------- 월 캘린더 (주간 목록 탭의 '월'): 칸에는 특정 날짜 일정 + 시험 · 마감, 아래에 고른 날 전체 ---------- */
@@ -816,6 +819,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .todos.pc .mcal .mgrid .mw{font-size:10.5px;padding-bottom:4px}
   .todos.pc .mcal .mgrid .md{height:auto;font-size:calc(var(--pf) - 1.5px)}   /* 글자는 다른 PC 화면과 같은 비율 (v68 --pf) */
   .todos.pc .mcal .mgrid .md span{min-width:23px;height:23px;border-radius:7px}
+  .todos.pc .mcal .mgrid .md{--dz:23px}
   .todos.pc .tcell .ttx{font-size:calc(var(--pf) - 1px)}
   .tdy-card .tdy-list .ttx{--tcard:var(--surface)}
   /* 글자 · 버튼 크기: 폰 크기 그대로면 PC에서 혼자 커 보임 → 두 단계 (창 1000~1439px 작게 · 1440px 이상 조금 크게).
@@ -904,6 +908,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
   .pside .mgrid .mw{font-size:10.5px}
   .pside .mgrid .md{height:28px;font-size:calc(var(--pf) - 1.5px)}
   .pside .mgrid .md span{min-width:24px;height:24px;border-radius:7px}
+  .pside .mgrid .md{--dz:24px}
   .pside .mgrid .md:hover span{background:var(--surface-2)}
   .pside .mgrid .md.today:hover span{background:var(--accent)}
   .ps-bar{height:4px;margin:0 2px 8px;border-radius:2px;background:var(--surface-2);overflow:hidden}
@@ -1149,8 +1154,10 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .bigcal .mgrid .mw{font-size:12px;padding-bottom:6px}
 .bigcal .mgrid .md{height:46px;font-size:16px}
 .bigcal .mgrid .md span{min-width:36px;height:36px;border-radius:11px}
-.bigcal .mgrid .md.sel.first{border-radius:12px 0 0 12px}
-.bigcal .mgrid .md.sel.last{border-radius:0 12px 12px 0}
+.bigcal .mgrid .md{--dz:36px}
+.bigcal .mgrid .md.sel.first::before{border-radius:12px 0 0 12px}
+.bigcal .mgrid .md.sel.last::before{border-radius:0 12px 12px 0}
+.bigcal .mgrid .md.sel.first.last::before{border-radius:12px}
 .bigcal .mgrid .md.has::after{width:5px;height:5px;margin-left:-2.5px;bottom:0}
 .tday-empty{padding:34px 0;text-align:center;font-size:14px;font-weight:600;color:var(--muted)}
 
