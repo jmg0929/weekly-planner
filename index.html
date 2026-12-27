@@ -1,6 +1,8 @@
+<!doctype html>
+<html lang="ko">
 <meta charset="utf-8">
 <title>주간 플래너</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="플래너">
@@ -91,6 +93,10 @@
 @font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url(fonts/PretendardVariable.woff2) format('woff2-variations'),url(fonts/PretendardVariable.woff2) format('woff2')}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
+html{touch-action:manipulation}  /* 두 번 탭 확대만 막음 · 두 손가락 확대는 됨 */
+:root{color-scheme:light dark}  /* 날짜·시간 칸, 스크롤바도 다크 모드를 따라가게 */
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
 body{
   background:var(--bg);
   color:var(--ink);
@@ -502,7 +508,7 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .field label{display:block;font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:6px;letter-spacing:.01em}
 .field input[type=text],.field input[type=date],.field input[type=time],.field input[type=email],.field input[type=password]{
   width:100%;padding:12px 13px;border-radius:12px;border:1px solid var(--line-strong);
-  background:var(--surface-2);color:var(--ink);font-size:15.5px;font-weight:600;font-family:inherit;
+  background:var(--surface-2);color:var(--ink);font-size:16px;font-weight:600;font-family:inherit;   /* 16px 미만이면 아이폰이 칸 누를 때 화면을 확대함 */
   -webkit-appearance:none;appearance:none;
 }
 .field input:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
