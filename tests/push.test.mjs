@@ -129,6 +129,9 @@ ok("PD-08 아무것도 없으면 null (알림 안 보냄)", buildDigest({ events
 ok("PD-09 일정만 1개", buildDigest({ events: [events[6]] }, D).body === "19:00 – 20:00 약속");
 ok("PD-10 일반 할 일만 있으면 null (알림 안 보냄)", buildDigest({ todos: [{ title: "빨래", date: D, cat: "home" }, { title: "장보기", date: D }], todoCats }, D) === null);
 ok("PD-11 반복 일정만 있어도 보냄", buildDigest({ events: [events[0]] }, D).body === "09:00 – 10:30 운영체제");
+const skipLec = (skip) => buildDigest({ events: [{ ...events[0], skip }] }, D);
+ok("PD-15 그 날만 뺀 반복 일정(휴강)은 알림에 안 나옴", skipLec([D]) === null);
+ok("PD-16 다른 날을 뺐거나 값이 이상하면 그대로 나옴", [["2026-11-26"], "x", null, { a: 1 }].every((v) => skipLec(v)?.body === "09:00 – 10:30 운영체제"));
 const many = Array.from({ length: 30 }, (_, i) => ({ type: "appointment", title: "일정".repeat(20) + i, date: D, start: i * 30, end: i * 30 + 20 }));
 const big = buildDigest({ events: many }, D);
 const bl = big.body.split("\n");

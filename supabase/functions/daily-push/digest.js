@@ -40,6 +40,7 @@ export function eventsOn(events, ds, hidden = {}) {
       if (!Array.isArray(e.days) || !e.days.includes(wday)) continue;
       if (DATE_RE.test(e.from) && ds < e.from) continue;
       if (DATE_RE.test(e.until) && ds > e.until) continue;
+      if (Array.isArray(e.skip) && e.skip.includes(ds)) continue;   // 이 날만 뺌 (휴강)
     } else if (e.type === "appointment") {
       if (!DATE_RE.test(e.date)) continue;
       const end = e.allDay === true && DATE_RE.test(e.endDate) ? e.endDate : e.date;

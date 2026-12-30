@@ -467,6 +467,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 .peek-actions{display:flex;gap:8px;margin-top:12px}
 .peek-edit{flex:1;padding:13px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:650;font-size:15px;transition:transform .1s}
 .peek-edit:active{transform:scale(.98)}
+.peek-skip{flex:1;padding:13px 6px;border-radius:14px;background:var(--surface-2);color:var(--ink);font-weight:550;font-size:15px;white-space:nowrap;transition:transform .1s}
+.peek-skip:active{transform:scale(.98)}
+.peek-skip[hidden]{display:none}
 
 /* now line */
 .nowline{position:absolute;z-index:6;pointer-events:none;height:0}
@@ -1130,6 +1133,9 @@ button{font-family:inherit;cursor:pointer;border:none;background:none;color:inhe
 /* 하루 종일 · 끝 날짜 */
 .ev-dates{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
 .ev-dates .ev-in{flex:1;min-width:0}
+.ev-skips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
+.ev-skips button{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:var(--surface);font-size:13px;font-weight:550;color:var(--ink)}
+.ev-skips button i{font-style:normal;font-size:11px;color:var(--muted)}
 .ev-lab.wide{width:auto;flex:1;font-size:14px;color:var(--ink-2)}
 .mv-list .arow .atm b.ad{font-size:14px}
 /* 달력 표시 카테고리(시험 · 마감 등) 할 일: 달력의 둥근 네모와 같은 모양 · 색으로 + D-day */
@@ -1335,6 +1341,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
         <input type="time" id="fEnd" step="300" class="ev-in" aria-label="종료">
       </div>
     </div>
+    <div class="ev-row" id="skipRow" style="display:none"><span class="ev-lab">뺀 날</span><div class="ev-skips" id="skipChips"></div></div>
     <div class="ev-row" id="allDayRow">
       <span class="ev-lab wide">하루 종일</span>
       <button type="button" class="switch" id="allDaySw" role="switch" aria-checked="false" aria-label="하루 종일"><i></i></button>
@@ -1414,7 +1421,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   <div class="peek-row"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="peekTime" class="tnum"></span></div>
   <div class="peek-row"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="peekWhen"></span></div>
   <div class="peek-row" id="peekLocRow"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="peekLoc"></span></div>
-  <div class="peek-actions"><button class="peek-edit" id="peekEdit">편집</button></div>
+  <div class="peek-actions"><button class="peek-skip" id="peekSkip" hidden></button><button class="peek-edit" id="peekEdit">편집</button></div>
 </div>
 
 <!-- 할 일: 하루 확대 보기 (칸을 누르면) -->
@@ -1687,7 +1694,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
     if(ch) saveCategories();
   })();
   var newCatColor = COLORS[0], newCatEmoji = "", editCat = null, catReturnToForm = false; // editCat = 수정 중인 카테고리 {id,name,color,emoji} 사본
-  var form = { allDay:false, type:"lecture", days:[], date:selDate, cat:(categories[0]&&categories[0].id), color:(categories[0]&&categories[0].color) };
+  var form = { allDay:false, type:"lecture", days:[], skip:[], date:selDate, cat:(categories[0]&&categories[0].id), color:(categories[0]&&categories[0].color) };
 
   // ---- 한국 공휴일 (Nager.Date API, 키 불필요·CORS 지원) ----
   var holidays = {};           // { "YYYY-MM-DD": "공휴일 이름" }
@@ -1779,6 +1786,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
         if(!e.days || e.days.indexOf(wday)<0) continue;   // 요일 안 맞으면 skip
         if(e.from && ds < e.from) continue;               // 반복 시작 전
         if(e.until && ds > e.until) continue;              // 반복 종료 후
+        if(e.skip && e.skip.indexOf(ds)>=0) continue;      // 이 날만 뺌 (휴강)
         out.push(e);
       } else {
         if(e.date===ds || (e.endDate && ds>e.date && ds<=e.endDate)) out.push(e);   // 여러 날이면 끝 날짜까지
@@ -2974,12 +2982,14 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   var listSheet=document.getElementById("listSheet");
   var catSheet=document.getElementById("catSheet");
   var menuSheet=document.getElementById("menuSheet");
-  var peekEl=document.getElementById("peek"), peekEv=null;
+  var peekEl=document.getElementById("peek"), peekEv=null, peekDs=null;
 
   // ---- 일정 미리보기 카드 (탭 → 미리보기 → 편집) ----
   function fmtMD(s){ var p=parseYmd(s); return (p.getMonth()+1)+"/"+p.getDate(); }
   function openPeek(e, ds){
-    peekEv=e;
+    peekEv=e; peekDs=ds;
+    var sk=document.getElementById("peekSkip"), canSkip=e.type==="lecture" && DATE_RE.test(ds||"");   // 반복 일정만: 그 날 하루 빼기 (휴강)
+    sk.hidden=!canSkip; if(canSkip) sk.textContent=fmtMD(ds)+"만 빼기";
     var col=evColor(e);
     peekEl.style.setProperty("--evt", col);
     document.getElementById("peekDot").style.background=col;
@@ -2990,6 +3000,8 @@ svg{stroke-linecap:round;stroke-linejoin:round}
     if(e.type==="lecture"){
       when="매주 "+(e.days||[]).slice().sort(function(a,b){return a-b;}).map(function(d){ return DOW[d]; }).join("·");
       if(e.from||e.until) when+="  ("+(e.from?fmtMD(e.from):"")+" ~ "+(e.until?fmtMD(e.until):"")+")";
+      var up=(e.skip||[]).filter(function(x){ return x>=ymd(new Date()); });   // 앞으로 빠지는 날
+      if(up.length) when+=" · "+(up.length===1 ? fmtMD(up[0]) : up.length+"일")+" 빼고";
     } else {
       var dd=parseYmd(e.date); when=(dd.getMonth()+1)+"월 "+dd.getDate()+"일 ("+DOW[wd(dd)]+")";
       if(e.endDate){ var de=parseYmd(e.endDate); when+=" – "+(de.getMonth()+1)+"월 "+de.getDate()+"일 ("+DOW[wd(de)]+")"; }
@@ -3000,6 +3012,20 @@ svg{stroke-linecap:round;stroke-linejoin:round}
     openSheet(peekEl);
   }
   document.getElementById("peekClose").onclick=function(){ closeSheet(); };
+  // 반복 일정에서 하루만 빼기: 일정은 그대로 두고 그 날짜만 e.skip에 적음 → 편집의 "뺀 날"에서 되살림
+  function setSkip(id, ds, on){
+    for(var i=0;i<events.length;i++){ var e=events[i]; if(e.id!==id || e.type!=="lecture") continue;
+      var a=(e.skip||[]).filter(function(x){ return x!==ds; }); if(on) a.push(ds);
+      if(a.length) e.skip=a.sort(); else delete e.skip;
+      save(); render(); return;
+    }
+  }
+  document.getElementById("peekSkip").onclick=function(){
+    var id=peekEv.id, ds=peekDs, d=parseYmd(ds);
+    closeSheet(); setSkip(id, ds, true);
+    var undo=function(){ setSkip(id, ds, false); }; undo.skip=1;
+    showSnack((d.getMonth()+1)+"월 "+d.getDate()+"일만 뺐어요", "되돌리기", undo);
+  };
   document.getElementById("peekEdit").onclick=function(){ var e=peekEv; peekEl.classList.remove("on"); openEdit(e); };
   var fTitle=document.getElementById("fTitle"), fLoc=document.getElementById("fLoc"),
       fDate=document.getElementById("fDate"), fStart=document.getElementById("fStart"),
@@ -3164,6 +3190,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
     daysField.style.display = isRepeat?"":"none";
     rangeField.style.display = isRepeat?"":"none";
     dateField.style.display = isRepeat?"none":"";
+    syncSkips();
     // 하루 종일: 시간 줄 숨김, 특정 날짜면 끝 날짜(여러 날)
     document.getElementById("timeRow").style.display = form.allDay ? "none" : "";
     var showEnd = form.allDay && !isRepeat;
@@ -3171,6 +3198,15 @@ svg{stroke-linecap:round;stroke-linejoin:round}
     document.getElementById("fEndDate").style.display = showEnd ? "" : "none";
     var sw=document.getElementById("allDaySw"); sw.classList.toggle("on", !!form.allDay); sw.setAttribute("aria-checked", form.allDay ? "true" : "false");
   }
+  function syncSkips(){   // 뺀 날 칩: 누르면 그 날을 되살림 (저장해야 반영)
+    var a=form.type==="lecture" ? form.skip : [];
+    document.getElementById("skipRow").style.display = a.length ? "" : "none";
+    document.getElementById("skipChips").innerHTML=a.map(function(ds){ var t=fmtMD(ds)+" "+DOW[wd(parseYmd(ds))]; return '<button type="button" data-ds="'+esc(ds)+'" aria-label="'+t+' 되살리기"><span class="tnum">'+t+'</span><i>✕</i></button>'; }).join("");
+  }
+  document.getElementById("skipChips").addEventListener("click", function(ev){
+    var b=ev.target.closest("button"); if(!b) return;
+    var ds=b.getAttribute("data-ds"); form.skip=form.skip.filter(function(x){ return x!==ds; }); syncSkips();
+  });
   document.getElementById("allDaySw").addEventListener("click", function(){ form.allDay=!form.allDay; syncType(); });
   document.getElementById("fEndDate").addEventListener("change", function(){ if(/^(끝 날짜|60일)/.test(errEl.textContent)) errEl.textContent=""; });
   function syncChips(){
@@ -3496,7 +3532,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
     document.getElementById("sheetTitle").textContent="일정 추가";
     document.getElementById("delBtn").style.display="none";
     var d=parseYmd(dateStr);
-    form.type=onDate ? "appointment" : "lecture"; form.days=[wd(d)]; form.date=dateStr; form.allDay=false; document.getElementById("fEndDate").value="";
+    form.type=onDate ? "appointment" : "lecture"; form.days=[wd(d)]; form.skip=[]; form.date=dateStr; form.allDay=false; document.getElementById("fEndDate").value="";
     if(!catById(form.cat)) form.cat=categories[0].id;   // 마지막에 쓰던 카테고리 유지
     form.color=catColor(form.cat);                      // 새 일정은 카테고리 색으로 시작
     fTitle.value=""; fLoc.value=""; fDate.value=dateStr;
@@ -3509,13 +3545,14 @@ svg{stroke-linecap:round;stroke-linejoin:round}
     openSheet(sheet); setTimeout(function(){ fTitle.focus(); },300);
   }
   function openEdit(e){
+    if(snackFn && snackFn.skip) hideSnack();   // 편집 중에 되돌리면 저장할 때 다시 빠짐 → 되살리기는 "뺀 날" 칩으로
     editId=e.id;
     document.getElementById("sheetTitle").textContent="일정 편집";
     document.getElementById("delBtn").style.display="";
     form.type=e.type; form.allDay=!!e.allDay; document.getElementById("fEndDate").value=e.endDate||"";
     form.cat=(e.cat && catById(e.cat)) ? e.cat : categories[0].id;
     form.color=e.color||catColor(form.cat);
-    form.days=(e.days||[]).slice();
+    form.days=(e.days||[]).slice(); form.skip=(e.skip||[]).slice();
     form.date=e.date||selDate;
     fTitle.value=e.title||""; fLoc.value=e.location||"";
     fDate.value=form.date;
@@ -3530,7 +3567,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 
   // ===== 쓰던 내용 보호 · 최근 제목 · 카테고리별 길이 =====
   var evSig0="";
-  function evSig(){ return JSON.stringify([!!form.allDay, document.getElementById("fEndDate").value, fTitle.value.trim(), form.type, form.days.slice().sort(), fDate.value, fStart.value, fEnd.value, form.cat, form.color, fLoc.value.trim(), fFrom.value, fUntil.value]); }
+  function evSig(){ return JSON.stringify([!!form.allDay, document.getElementById("fEndDate").value, fTitle.value.trim(), form.type, form.days.slice().sort(), fDate.value, fStart.value, fEnd.value, form.cat, form.color, fLoc.value.trim(), fFrom.value, fUntil.value, form.skip]); }
   function evDirty(){ return sheet.classList.contains("on") && evSig()!==evSig0 && !!(editId || fTitle.value.trim()); }
   // 최근에 쓴 제목 (새로 추가할 때만). 쓰는 중이면 그 글자가 들어간 것만
   function recentFrom(list, cur){
@@ -3603,6 +3640,8 @@ svg{stroke-linecap:round;stroke-linejoin:round}
       rec.days=form.days.slice();
       if(fFrom.value) rec.from=fFrom.value;
       if(fUntil.value) rec.until=fUntil.value;
+      var sk=form.skip.filter(function(x){ return rec.days.indexOf(wd(parseYmd(x)))>=0; });   // 요일을 바꿔 의미 없어진 날은 버림
+      if(sk.length) rec.skip=sk;
     } else {
       rec.date=fDate.value||form.date;
       if(endDate) rec.endDate=endDate;
@@ -3651,6 +3690,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
       if(!o.days.length) return null;
       if(DATE_RE.test(e.from)) o.from=e.from;
       if(DATE_RE.test(e.until)) o.until=e.until;
+      if(Array.isArray(e.skip)){ var sk=e.skip.filter(function(x, i, a){ return typeof x==="string" && DATE_RE.test(x) && a.indexOf(x)===i; }).sort().slice(-200); if(sk.length) o.skip=sk; }
     } else {
       if(!DATE_RE.test(e.date)) return null;
       o.date=e.date;
@@ -3748,6 +3788,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
   var auth = loadJSON(AUTH_KEY);
   var sy = normSync(auth && loadJSON(SYNC_KEY)) || newSync();
   if(auth && !localStorage.getItem(OWNER_KEY)) putJSON(OWNER_KEY, auth.user.id);
+  if(auth && !sy.skipOk){ sy.at.ev={}; sy.skipOk=1; putJSON(SYNC_KEY, sy); }   // v80: 옛 버전이 받은 일정엔 "뺀 날"이 빠져 있음 → 한 번만 다시 받기 (안 올린 내 변경은 pend로 지켜짐)
   var applying = false, syncing = null, syncAgain = false, syncTimer = null, refreshing = null;
 
   function objMap(kind){
